@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+   <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+   <script defer src="{{ url_for('static', filename='js/login.js') }}"></script>
+    <title>Memory Game</title>
+</head>
+<body>
+    
+    <form class="login-form" method="POST" action="/">
+        <div class="login__header">
+            <img src="{{ url_for('static', filename='img/omicronnome.png') }}" alt="Logo do Jogo" class="login__logo">
+        </div>
+
+        
+        <input type="text" name="jogador" placeholder="Nome" class="login__input" autocomplete="off" required>
+        <input type="email" name="email" placeholder="E-mail" class="login__input" autocomplete="off" required>
+        <input type="tel" name="telefone" placeholder="Telefone" class="login__input" autocomplete="off">
+
+        <button type="submit" class="login__button" disabled>Play</button>
+    </form>
+</body>
+</html>

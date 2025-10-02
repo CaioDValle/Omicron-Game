@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Memory Game</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+  <script defer src="{{ url_for('static', filename='js/game.js') }}"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="jogador">Jogador</span>
+      <span>Tempo: <span class="timer">0</span></span>
+    </header>
+    <div class="grid"></div>
+  </main>
+
+  <div id="overlay" class="overlay">
+    <div id="overlay-text" class="overlay-content">
+      Aguardando Jogador
+    </div>
+  </div>
+
+  <audio id="bg-music" src="{{ url_for('static', filename='sounds/joguinhomusica.mp3') }}" autoplay loop></audio>
+</body>
+</html>

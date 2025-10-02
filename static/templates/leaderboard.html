@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaderboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ranking.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="lboard_section">
+      <h1>Leaderboard</h1>
+      <div class="lboard_wrap">
+        {% if jogadores %}
+          {% for item in jogadores %}
+            {% if item is mapping %}
+              {% set nome = item.get('nome', 'Jogador') %}
+              {% set tempo = item.get('tempo', 0) %}
+            {% else %}
+              {% set nome = item[0] %}
+              {% set tempo = item[1] %}
+            {% endif %}
+            <div class="lboard_mem">
+              <div class="name_bar">
+                <p><span>{{ loop.index }}.</span> {{ nome }}</p>
+                <div class="bar_wrap">
+                  {% set width = 100 - (tempo|int) %}
+                  <div class="inner_bar" style="width: {{ 5 if width < 5 else (width if width < 100 else 100) }}%"></div>
+                </div>
+              </div>
+              <div class="points">{{ tempo }}s</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>Sem registros no momento.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

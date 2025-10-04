@@ -2,27 +2,208 @@
 html, body {
   height: 100%;
   margin: 0;
+  overflow: hidden; 
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
 }
 
 body {
-  background: #001d3d url('/static/img/bkg.webp') center/cover no-repeat;
-  background-size: cover;
-  background-position: center;
-  min-height: 100svh;
-  min-height: 100vh;
-  color: #0b1b2b;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background-color: #0055a4; 
+  color: #fff;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 0;
+}
+
+
+/* body::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background-image: url('/static/img/omicronnome.png'), linear-gradient(to top left, transparent 49.8%, #c41e3a 50%); /* Linha amarela fina */
+  background-repeat: no-repeat;
+  background-size: clamp(300px, 18vw, 180px), 100%; 
+  background-position: left 1rem bottom 10rem, 0 0; 
+  z-index: -1;
+  
+}*/
+
+/* clip-path cria figura e zindex é como se fosse uma estrutura de empilhamento  */
+body::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 70%;
+  height: 50%;
+  background-color: #0055a4; 
+  z-index: -2;
+  clip-path: polygon(35% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+header.hud {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  position: relative;
+  background-color: transparent;
+  z-index: 1;
+}
+
+header.hud::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffd500; /* Amarelo do design */
+  z-index: -1;
+  clip-path: polygon(0 0, 45% 0, 35% 100%, 0 100%);
+}
+
+header.hud div:first-child {
+  font-weight: 900;
+  color: #002b5c;
+  text-transform: uppercase;
+  font-size: 0;
+}
+
+header.hud div:first-child .jogador {
+  
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+
+header.hud div:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0;
+}
+
+header.hud div:nth-child(2)::before {
+  content: 'TIMER';
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: clamp(0.7rem, 2vw, 0.8rem);
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #a0a0a0;
+}
+
+header.hud .timer {
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  font-weight: 900;
+  color: #fff;
+}
+
+header.hud div:nth-child(3) {
+  display: none;
 }
 
 main {
-  max-width: 1100px;      
-  padding: 16px 20px 32px;
-  margin: 0 auto;
+  flex-grow: 1;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  position: relative; 
 }
 
+main::after {
+  content: '';
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(120px, 15vw, 150px);
+  height: 40px; 
+ 
+}
+
+.grid {
+  display: grid;
+  justify-content: center;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(60px, 120px));
+  width: 100%;
+  max-width: 550px;
+}
+
+.grid.locked {
+  cursor: not-allowed;
+}
+
+.grid.locked .card {
+  pointer-events: none;
+  filter: grayscale(0.15) brightness(0.98);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1/1;
+  transform-style: preserve-3d;
+  transition: transform 400ms ease;
+  border-radius: 10px;
+  cursor: pointer;
+  will-change: transform;
+  user-select: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.front {
+  transform: rotateY(180deg);
+  background-color: #fff; 
+  padding: 5px;
+}
+
+.front img {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+}
+
+.back {
+  background-image: url("/static/img/cartaverso.webp"); 
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.reveal-card {
+  transform: rotateY(180deg);
+}
+
+.card.disabled-card .front {
+  outline: 4px solid #ffd500;
+  outline-offset: -4px;
+}
+.card.disabled-card {
+    pointer-events: none;
+}
+
+/*Overlay*/
 .overlay {
   position: fixed;
   inset: 0;
@@ -30,13 +211,13 @@ main {
   align-items: center;
   justify-content: center;
   z-index: 10;
-  background: rgba(0,0,0,.6);                 
+  background: rgba(0,0,0,.6);
   visibility: hidden;
   opacity: 0;
   transition: opacity 300ms ease, visibility 0s linear 300ms;
 }
 
-.overlay.is-visible {                          
+.overlay.is-visible {
   visibility: visible;
   opacity: 1;
   transition: opacity 300ms ease;
@@ -49,116 +230,19 @@ main {
   text-align: center;
   background: rgba(0,0,0,.35);
   box-shadow: 0 4px 0 rgba(0,0,0,.25);
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
-.grid { perspective: 1000px; }
+/*Responsividade*/
+@media (max-width: 480px) {
+  .grid {
+    gap: 0.75rem;
+    grid-template-columns: repeat(4, 1fr);
+  }
 
-.card { cursor: pointer; will-change: transform; user-select: none; }
-
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #004b9b;            
-  color: #fff;
-  border-radius: 10px;
-  padding: 10px 12px;
-  box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  header.hud {
+    padding: 1rem 1.5rem;
+  }
 }
 
-header .jogador {
-  background: #ffd500;
-  color: #003a78;
-  font-weight: 800;
-  padding: 6px 14px;
-  border-radius: 20px;
-}
-
-header > span:last-child {
-  background: #e4002b;
-  color: #fff;
-  font-weight: 800;
-  padding: 6px 12px;
-  border-radius: 10px;
-  letter-spacing: .03em;
-}
-
-
-.grid {
-  display: grid;
-  justify-content: center;          
-  gap: 14px;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-@media (max-width: 720px) {
-  .grid { grid-template-columns: repeat(3, minmax(100px, 1fr)); }
-}
-@media (max-width: 460px) {
-  .grid { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
-}
-
-.card {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1/1;                
-  transform-style: preserve-3d;
-  transition: transform 400ms ease;
-  border-radius: 10px;
-}
-
-.face {
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  backface-visibility: hidden;
-  background-size: cover;
-  background-position: center;
-  box-shadow: 0 3px 0 rgba(0,0,0,.25);
-}
-
-.front {
-  transform: rotateY(180deg);
-  backface-visibility: hidden;
-}
-.back {
-  background: #b70b22 url('/static/img/card-back-logo.svg') center/60% no-repeat;
-  border: 2px solid #e15b61;
-  box-shadow: 0 3px 0 #7a0b1a;
-}
-
-
-.reveal-card { transform: rotateY(180deg); }
-
-
-.disabled-card {
-  transform: rotateY(180deg);
-  pointer-events: none;
-  box-shadow: 0 0 0 3px #ffd500 inset, 0 3px 0 rgba(0,0,0,.25);
-  filter: none;
-}
-
-
-.front.disabled-card {
-  outline: 3px solid #ffd500;
-  outline-offset: -4px;
-}
-
-.below-logo {
-  position: fixed;
-  left: max(12px, env(safe-area-inset-left));
-  bottom: max(12px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  z-index: 10;
-  margin-top: 0; 
-}
-
-.below-logo .logo {
-  width: clamp(120px, 14vw, 180px);
-  height: auto;
-  opacity: .95;
-}

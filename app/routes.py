@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, jsonify
-from .models import jogador, salvar_partida_por_nome, obter_leaderboard
+from flask import Blueprint, render_template, request, redirect, jsonify, current_app
+from .models import jogador, obter_leaderboard, insert_score
+from .socketio_instance import socketio
 
 routes = Blueprint('routes', __name__)
 
@@ -9,17 +10,22 @@ def login():
         nome = (request.form.get('jogador') or '').strip()
         email = (request.form.get('email') or '').strip()
         telefone = (request.form.get('telefone') or '').strip()
-        if not nome:
-            return "Nome do jogador é obrigatório", 400
+        foto = request.form.get('foto') or None
+
+        # obrigatórios: nome, email e telefone
+        if not nome or not email or not telefone:
+            return "Nome, e-mail e telefone são obrigatórios", 400
 
         try:
-           
-            jogador(nome, telefone, email)
+            socketio.emit('game_start', {'jogador': nome}, broadcast=True, namespace='/game')
         except Exception:
-            pass
+             current_app.logger.warning("Falha ao emitir socketio")
 
-    
-        if request.headers.get('Sec-Fetch-Mode') == 'navigate':
+        is_nav = (
+            request.headers.get('Sec-Fetch-Mode') == 'navigate'
+            or 'text/html' in (request.headers.get('Accept') or '')
+        )
+        if is_nav:
             return redirect('/game')
         return jsonify(ok=True), 200
 
@@ -33,13 +39,19 @@ def game():
 def submit_score():
     data = request.get_json(silent=True) or request.form
     nome = (data.get('name') or data.get('nome') or data.get('jogador') or '').strip()
-    tempo = int(data.get('game_time') or data.get('tempo') or 0)
-    pares = int(data.get('pares') or 0)
+    try:
+        tempo = int((data.get('game_time') or data.get('tempo') or data.get('time') or 0) or 0)
+    except Exception:
+        tempo = 0
+    try:
+        score = int((data.get('score') or data.get('pontuacao') or 0) or 0)
+    except Exception:
+        score = 0
 
-    if not nome:
-        return jsonify({'error': 'nome ausente'}), 400
+    if not nome or score <= 0:
+        return jsonify({'error': 'dados inválidos'}), 400
 
-    if salvar_partida_por_nome(nome, tempo, pares):
+    if insert_score(nome, score, tempo):
         return ('', 204)
     return jsonify({'error': 'Erro ao salvar'}), 500
 
@@ -47,3 +59,17 @@ def submit_score():
 def leaderboard():
     jogadores = obter_leaderboard(5)
     return render_template('leaderboard.html', jogadores=jogadores)
+
+@routes.route('/leaderboard_data')
+def leaderboard_data():
+    try:
+        items = obter_leaderboard(50)
+        out = []
+        for r in items:
+            if isinstance(r, dict):
+                out.append({'name': r.get('nome'), 'score': int(r.get('score') or 0)})
+            else:
+                out.append({'name': r[0], 'score': int(r[1] or 0)})
+        return jsonify(out)
+    except Exception:
+        return jsonify([]), 200

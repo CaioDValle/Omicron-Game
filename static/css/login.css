@@ -1,63 +1,215 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100vh;
+  font-family: 'Montserrat', sans-serif;
+  overflow: hidden; /* Evita barras de rolagem */
+}
+
+.login-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.form-panel {
+  flex: 0 0 50%; /* Ocupa 50% da largura */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: #f8f9fa; /* Fundo claro */
+  overflow-y: auto; /* Permite rolagem se o conteúdo for grande */
+}
+
 .login-form {
-    align-items: center;
-    background-color: yellow;
-    display: flex;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #001d3d;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.form-subtitle {
+  font-size: 1rem;
+  color: #6c757d;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.avatar-cam {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 2rem auto;
+  border-radius: 50%;
+  border: 4px solid #dee2e6;
+  background-color: #e9ecef;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.avatar-cam video,
+.avatar-cam img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.avatar-cam .cam-btn {
+  background: #0055a4;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  height: 3.5rem;
+  width: 3.5rem;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.2s ease;
+}
+.avatar-cam .cam-btn:hover {
+  transform: scale(1.05);
+}
+
+.avatar-cam.streaming .cam-btn,
+.avatar-cam.captured .cam-btn {
+  display: none;
+}
+.avatar-cam.streaming video,
+.avatar-cam.captured img {
+  display: block;
+}
+
+.input-group {
+  margin-bottom: 1.25rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 0.5rem;
+}
+
+.input-group .text {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #212529;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input-group .text::placeholder {
+  color: #adb5bd;
+}
+.input-group .text:focus {
+  outline: none;
+  border-color: #0055a4;
+  box-shadow: 0 0 0 3px rgba(0, 85, 164, 0.1);
+}
+
+#submit {
+  width: 100%;
+  padding: 0.875rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #fff;
+  background-color: #c41e3a; /* Vermelho Omicron */
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+#submit:hover {
+  background-color: #a1182e;
+  transform: translateY(-2px);
+}
+
+.slideshow-panel {
+  flex: 0 0 50%;
+  position: relative;
+  overflow: hidden;
+  background-color: #001d3d; 
+  
+}
+
+.slideshow-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 29, 61, 0.7), transparent);
+  z-index: 1;
+}
+
+.slideshow-panel .slide {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+  animation: zoom 20s infinite;
+  z-index: 0;
+}
+
+.slideshow-panel .slide.active {
+  opacity: 1;
+}
+
+@keyframes zoom {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.field-msg {
+  display: none;
+  color: #c41e3a;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+.field-msg.show { display: block; }
+.input-group.field-error .text {
+  border-color: #c41e3a !important;
+}
+
+@media (max-width: 800px) {
+  .login-container {
     flex-direction: column;
-    height: 100vh;
-    justify-content: center;
+  }
+  .form-panel, .slideshow-panel {
+    flex: 1 1 auto; 
+  }
+  .slideshow-panel {
+    min-height: 250px; 
+  }
+  .form-panel {
+    padding: 1.5rem;
+  }
 }
 
-.login__header {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 50px;
-    justify-content: center;
-}
-
-.login__logo {
-    width: 500px;
-    margin-bottom: 20px;
-}
-
-.login__header h1 {
-    color:black;
-    font-size:2em;
-}
-
-.login__input {
-    border: 2px solid brown;
-    border-radius: 8px;
-    color: brown;
-    font-size: 1em;
-    margin-bottom: 15px;
-    max-width: 300px;
-    outline: none;
-    padding: 15px;
-    width: 100%
-}
-
-.login__button {
-    background-color:gray;
-    border-radius: 8px;
-    color:white;
-    cursor: pointer;
-    font-size: 1em;
-    max-width: 300px;
-    padding: 15px;
-    width: 100%;
-
-}
-
-.login__button:disabled {
-    background-color:#eee;
-    color: #aaa;
-    cursor: auto;
-}
-
-.player {
-    font-size: 1.2em;
-    color: brown;
-    font-weight: bold;
-    margin-bottom: 10px;
-}

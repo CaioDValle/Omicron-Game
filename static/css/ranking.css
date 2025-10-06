@@ -184,21 +184,6 @@ header {
   padding: 2rem;
 }
 
-
-footer {
-  position: absolute;
-  bottom: 10rem;
-  right: 65rem;
-  width: clamp(1000px, 15vw, 150px);
-  height: 400px;
-  background-image: url('/static/img/omicronnome.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.6;
-}
-
-
 @media (max-width: 768px) {
   .lboard_top3 {
     grid-template-columns: 1fr;
@@ -209,4 +194,5 @@ footer {
     order: -1;
   }
 }
+
 

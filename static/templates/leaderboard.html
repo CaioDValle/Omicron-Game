@@ -12,29 +12,32 @@
 <body>
   <div class="wrapper">
     <header>
-      <h1 class='ranking_name'>Ranking de Jogadores</h1>
+      <h1 class="ranking_name">Ranking de Jogadores</h1>
     </header>
 
     <main class="lboard_section">
-     
+      {% set lista = jogadores|default([]) %}
+
       <div class="lboard_top3">
-        {% for item in jogadores[:3] %}
+        {% for item in lista[:3] %}
           {% if item is mapping %}
             {% set nome = item.get('nome', 'Jogador') %}
-            {% set score = (item.get('score', 0) or 0)|int %}
             {% set foto = item.get('foto') %}
+            {% set score = (item.get('score', 0) or 0)|int %}
           {% else %}
+            {# ordem do SELECT: [0]=nome, [1]=foto, [2]=score #}
             {% set nome = item[0] %}
-            {% set score = (item[1] or 0)|int %}
-            {% set foto = None %}
+            {% set foto = item[1] %}
+            {% set score = (item[2] or 0)|int %}
           {% endif %}
+
           <div class="lboard_mem" data-rank="{{ loop.index }}">
             <div class="avatar">
-                {% if foto %}
-                    <img src="{{ foto }}" alt="Foto de {{ nome }}">
-                {% else %}
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                {% endif %}
+              {% if foto %}
+                <img src="{{ foto }}" alt="Foto de {{ nome }}">
+              {% else %}
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              {% endif %}
             </div>
             <p class="player_name">{{ nome }}</p>
             <p class="points">{{ score }} pts</p>
@@ -42,47 +45,47 @@
           </div>
         {% endfor %}
       </div>
-      
+
       <div class="lboard_table_header">
-          <p>Jogador</p>
-          <p>Pontuação</p>
+        <p>Jogador</p>
+        <p>Pontuação</p>
       </div>
+
       <div class="lboard_wrap">
-        {% if jogadores|length > 3 %}
-          {% for item in jogadores[3:] %}
+        {% if lista|length > 3 %}
+          {% for item in lista[3:] %}
             {% if item is mapping %}
               {% set nome = item.get('nome', 'Jogador') %}
-              {% set score = (item.get('score', 0) or 0)|int %}
               {% set foto = item.get('foto') %}
+              {% set score = (item.get('score', 0) or 0)|int %}
             {% else %}
+              {# ordem do SELECT: [0]=nome, [1]=foto, [2]=score #}
               {% set nome = item[0] %}
-              {% set score = (item[1] or 0)|int %}
-              {% set foto = None %}
+              {% set foto = item[1] %}
+              {% set score = (item[2] or 0)|int %}
             {% endif %}
 
             <div class="lboard_mem">
               <div class="player_info">
                 <div class="avatar">
-                    {% if foto %}
-                        <img src="{{ foto }}" alt="Foto de {{ nome }}">
-                    {% else %}
-                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    {% endif %}
+                  {% if foto %}
+                    <img src="{{ foto }}" alt="Foto de {{ nome }}">
+                  {% else %}
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  {% endif %}
                 </div>
                 <p><span>{{ loop.index + 3 }}.</span>{{ nome }}</p>
               </div>
               <p class="points">{{ score }} pts</p>
             </div>
           {% endfor %}
-        {% elif not jogadores %}
+        {% elif not lista %}
           <p class="no_records">Sem registros no momento.</p>
         {% endif %}
       </div>
     </main>
-    <footer>
-        
-    </footer>
+
+    <footer></footer>
   </div>
 </body>
 </html>
-

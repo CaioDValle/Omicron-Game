@@ -19,9 +19,8 @@ let secondCard = '';
 let timerStarted = false;
 let gameOver = false;
 let countdownRunning = false;
-
-// bloqueia ate o countdown terminar
 let interactionsLocked = true;
+
 function setInteractionsLocked(locked) {
   interactionsLocked = !!locked;
   if (grid) grid.classList.toggle('locked', interactionsLocked);
@@ -41,14 +40,15 @@ const formatMMSS = (s) => {
 
 function setOverlay(visible, html) {
   const ov = document.getElementById('overlay');
+  if (!ov) return;
   const txt = document.getElementById('overlay-text');
-  if (!ov || !txt) return;
-  if (html !== undefined) txt.innerHTML = html;
+  if (html !== undefined && txt) {
+    txt.innerHTML = html;
+  }
   ov.classList.toggle('is-visible', !!visible);
 }
 
 const totalPairs = () => cartas.length;
-const optimalMoves = () => totalPairs();
 
 function computeScore() {
   const progress = pairsFound / Math.max(1, totalPairs());
@@ -58,11 +58,11 @@ function computeScore() {
   return Math.max(0, base + timeBonus - penalty);
 }
 
-function submitScore(name, score) {
-  if (!name) return Promise.resolve();
+function submitScore(id_jogador, score, game_time) {
+  if (!id_jogador) return Promise.resolve();
   const payload = new URLSearchParams({
-    name,
-    game_time: String(Math.max(remainingTime, 0)),
+    id_jogador: id_jogador,
+    game_time: String(Math.max(game_time, 0)),
     score: String(score),
   });
   return fetch('/submit_score', {
@@ -90,18 +90,26 @@ function showEndOverlay(title, score) {
   `;
   setOverlay(true, html);
   setTimeout(() => {
-    document.getElementById('btn-ranking')?.addEventListener('click', () => {
-      const jogador = (localStorage.getItem('jogador') || '').trim();
-      submitScore(jogador, score).finally(() => {
-        try { localStorage.removeItem('jogador'); } catch(e) {}
-        window.location.href = '/leaderboard';
+    const btn = document.getElementById('btn-ranking');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const id_jogador = localStorage.getItem('id_jogador');
+        const game_time = MAX_TIME - remainingTime;
+        submitScore(id_jogador, score, game_time).finally(() => {
+          try {
+            localStorage.removeItem('id_jogador');
+            localStorage.removeItem('jogador');
+          } catch(e) {}
+          window.location.href = '/leaderboard';
+        });
       });
-    });
+    }
   }, 0);
 }
 
 function endGame(title) {
-  clearInterval(window.loop); window.loop = null; gameOver = true;
+  if (gameOver) return;
+  clearInterval(loop); loop = null; gameOver = true;
   const score = computeScore();
   showEndOverlay(title, score);
 }
@@ -120,18 +128,14 @@ const checkCards = () => {
   if (firstName === secondName) {
     firstCard.firstChild.classList.add('disabled-card');
     secondCard.firstChild.classList.add('disabled-card');
-
     pairsFound += 1;
-
     firstCard = '';
     secondCard = '';
-
     checkEndgame();
   } else {
     setTimeout(() => {
       firstCard.classList.remove('reveal-card');
       secondCard.classList.remove('reveal-card');
-
       firstCard = '';
       secondCard = '';
     }, 600);
@@ -141,8 +145,7 @@ const checkCards = () => {
 const revealCard = ({ target }) => {
   if (gameOver || interactionsLocked) return;
   const card = target.closest('.card');
-  if (!card) return;
-  if (card.classList.contains('reveal-card')) return;
+  if (!card || card.classList.contains('reveal-card')) return;
 
   if (firstCard === '') {
     card.classList.add('reveal-card');
@@ -150,10 +153,8 @@ const revealCard = ({ target }) => {
   } else if (secondCard === '') {
     card.classList.add('reveal-card');
     secondCard = card;
-
     moves += 1;
     if (movesEl) movesEl.textContent = String(moves);
-
     checkCards();
   }
 };
@@ -162,15 +163,11 @@ const createCard = (carta) => {
   const card = createElement('div', 'card');
   const front = createElement('div', 'face front');
   const back = createElement('div', 'face back');
-
   front.style.backgroundImage = `url('/static/img/${encodeURIComponent(carta)}.webp')`;
-
   card.appendChild(front);
   card.appendChild(back);
-
   card.addEventListener('click', revealCard);
   card.setAttribute('data-carta', carta);
-
   return card;
 };
 
@@ -178,18 +175,17 @@ const loadGame = () => {
   if (!grid) return;
   const duplicate = [...cartas, ...cartas];
   const shuffled = duplicate.sort(() => Math.random() - 0.5);
-
   grid.innerHTML = '';
   shuffled.forEach((carta) => grid.appendChild(createCard(carta)));
-
   firstCard = ''; secondCard = ''; moves = 0; pairsFound = 0;
   if (movesEl) movesEl.textContent = '0';
 };
 
 const MAX_TIME = 90;
+let loop = null;
 
 const startTimer = () => {
-  if (window.loop) clearInterval(window.loop);
+  if (loop) clearInterval(loop);
   gameOver = false;
   remainingTime = MAX_TIME;
   if (timer) {
@@ -197,23 +193,14 @@ const startTimer = () => {
     timer.textContent = formatMMSS(remainingTime);
   }
 
-  window.loop = setInterval(() => {
+  loop = setInterval(() => {
     remainingTime -= 1;
     if (timer) timer.textContent = formatMMSS(Math.max(remainingTime, 0));
-
-    if (remainingTime === CRITICAL_WARN) {
-      timer?.classList.add('warn');
-      document.getElementById('beep-soft')?.play?.();
-    }
-    if (remainingTime === CRITICAL_DANGER) {
-      timer?.classList.add('danger');
-      document.getElementById('beep-hard')?.play?.();
-    }
-
+    if (remainingTime === CRITICAL_WARN && timer) timer.classList.add('warn');
+    if (remainingTime === CRITICAL_DANGER && timer) timer.classList.add('danger');
     if (remainingTime <= 0) {
-      clearInterval(window.loop);
-      window.loop = null;
-      gameOver = true;
+      clearInterval(loop);
+      loop = null;
       onTimeUp();
     }
   }, 1000);
@@ -226,29 +213,51 @@ function onTimeUp() {
 function startGameCountdown(seconds = 5) {
   if (countdownRunning || timerStarted) return;
   countdownRunning = true;
-
-  if (window.loop) { clearInterval(window.loop); window.loop = null; }
+  if (loop) { clearInterval(loop); loop = null; }
   gameOver = false;
 
+  const overlay = document.getElementById('overlay');
+  
+  if (!overlay) {
+    console.warn('Sem overlay: iniciando direto');
+    setInteractionsLocked(false);
+    startTimer();
+    timerStarted = true;
+    countdownRunning = false;
+    return;
+  }
+
+  const countdownEl = document.createElement('div');
+  countdownEl.className = 'countdown-number';
+  overlay.appendChild(countdownEl);
+
+  setOverlay(true);
   let n = parseInt(seconds, 10) || 5;
-  setOverlay(true, `<div id="pre" style="font-size:20vw;font-weight:900;display:flex;align-items:center;justify-content:center;height:100%;">${n}</div>`);
-  const id = setInterval(() => {
-    n -= 1;
-    const el = document.getElementById('pre');
-    if (el && n > 0) el.textContent = String(n);
-    if (n <= 0) {
-      clearInterval(id);
+
+  const updateCountdown = () => {
+    if (n > 0) {
+      countdownEl.textContent = String(n);
+      countdownEl.classList.remove('animate');
+      void countdownEl.offsetWidth;
+      countdownEl.classList.add('animate');
+      n -= 1;
+    } else {
+      clearInterval(countdownInterval);
       setOverlay(false);
       setInteractionsLocked(false);
       startTimer();
       timerStarted = true;
       countdownRunning = false;
+      countdownEl.remove();
     }
-  }, 1000);
+  };
+
+  updateCountdown();
+  const countdownInterval = setInterval(updateCountdown, 1000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  
+  console.log('[game.js] DOM pronto');
   grid = document.querySelector('.grid');
   spanPlayer = document.querySelector('.jogador');
   timer = document.querySelector('.timer');
@@ -259,31 +268,51 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // bloqueia cliques
+  
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const idQ = params.get('id_jogador');
+    if (idQ) localStorage.setItem('id_jogador', idQ);
+  } catch (_) {}
+
   loadGame();
   setInteractionsLocked(true);
+  startBgMusic();
 
-  // mostra nome e depois inicia contagem
-  const nome = (localStorage.getItem('jogador') || '').trim();
-  if (spanPlayer) spanPlayer.textContent = nome || '';
-  if (nome) startGameCountdown();
-});
+  if (!window.io) {
+    console.warn('Socket.IO client não carregado.');
+  } else {
+    const socket = io('/game');
+    socket.on('connect', () => console.log('Socket conectado:', socket.id));
+    socket.on('connect_error', (err) => console.warn('Socket erro:', err));
 
-const socket = io('/game');
-socket.on('connect', () => console.log('Socket conectado:', socket.id));
-socket.on('connect_error', (err) => console.warn('Socket erro:', err));
+    const onStart = (data) => {
+      const nome = (data && (data.jogador || data.player) ? String(data.jogador || data.player) : '').trim();
+      if (spanPlayer && nome) spanPlayer.textContent = nome;
 
-const onStart = (data) => {
-  const nome = (data && (data.jogador || data.player) ? String(data.jogador || data.player) : '').trim();
-  if (nome) {
-    try { localStorage.setItem('jogador', nome); } catch (_) {}
-    const el = document.querySelector('.jogador'); if (el) el.textContent = nome;
+      if (data && data.id_jogador) {
+        try {
+          localStorage.setItem('id_jogador', data.id_jogador);
+          if (nome) localStorage.setItem('jogador', nome);
+        } catch (_) {}
+      }
+
+      const alreadyRunning = loop || timerStarted || countdownRunning;
+      if (!alreadyRunning) startGameCountdown(5);
+    };
+
+    socket.on('start_game', onStart);
+    socket.on('game_start', onStart);
   }
-  const alreadyRunning = window.loop || timerStarted || countdownRunning;
-  if (!alreadyRunning) startGameCountdown(5);
-};
 
-startBgMusic();
+  const idJogadorLogado = localStorage.getItem('id_jogador');
+  const nomeJogadorSalvo = localStorage.getItem('jogador');
+  if (spanPlayer && nomeJogadorSalvo) spanPlayer.textContent = nomeJogadorSalvo;
 
-socket.on('start_game', onStart);
-socket.on('game_start', onStart);
+  if (idJogadorLogado) {
+    console.log('[game.js] id_jogador presente, iniciando...');
+    startGameCountdown(5);
+  } else {
+    console.log('[game.js] aguardando evento do socket ou login');
+  }
+});

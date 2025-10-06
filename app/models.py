@@ -5,10 +5,16 @@ def jogador(nome, telefone=None, email=None, foto=None):
     try:
         conn = mysql.connection
         with conn.cursor() as cur:
-            cur.execute(
-                "INSERT IGNORE INTO jogadores (nome, telefone, email, foto) VALUES (%s,%s,%s,%s)",
-                (nome, telefone, email, foto)
-            )
+            # Substitui o INSERT IGNORE por esta query mais inteligente
+            cur.execute("""
+                INSERT INTO jogadores (nome, telefone, email, foto)
+                VALUES (%s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    telefone = VALUES(telefone),
+                    email = VALUES(email),
+                    foto = VALUES(foto)
+            """, (nome, telefone, email, foto))
+            
             conn.commit()
             
             cur.execute("SELECT id_jogador FROM jogadores WHERE nome=%s", (nome,))
@@ -47,14 +53,15 @@ def obter_leaderboard(limit=50):
     try:
         conn = mysql.connection
         with conn.cursor() as cur:
+            # A query SQL foi atualizada aqui
             cur.execute("""
-                SELECT j.nome, MAX(p.score) AS score
+                SELECT j.nome, j.foto, MAX(p.score) AS score
                 FROM partidas p
                 JOIN jogadores j ON j.id_jogador = p.id_jogador
-                GROUP BY j.id_jogador, j.nome
+                GROUP BY j.id_jogador, j.nome, j.foto
                 ORDER BY score DESC
                 LIMIT %s
-            """, (limit,))
+            """, (limit,))                    
             return cur.fetchall()
     except Exception:
         current_app.logger.exception("Erro ao carregar leaderboard")

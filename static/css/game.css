@@ -234,7 +234,7 @@ main::after {
   font-weight: bold;
 }
 
-/*Responsividade*/
+
 @media (max-width: 480px) {
   .grid {
     gap: 0.75rem;
@@ -246,3 +246,111 @@ main::after {
   }
 }
 
+
+
+
+
+@keyframes countdown-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+
+.countdown-number {
+  
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 25vw; 
+  
+ 
+  color: #ffd500; 
+  
+  
+  text-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+
+ 
+  position: absolute;
+  opacity: 0; 
+}
+
+
+.countdown-number.animate {
+  
+  animation: countdown-pulse 1s ease-in-out forwards;
+}
+
+
+
+
+#overlay-text h2 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #ffd500; 
+  margin-bottom: 0.5rem;
+}
+
+#overlay-text p {
+  font-size: 1.2rem;
+  color: #f0f0f0;
+  margin-bottom: 2rem;
+}
+
+#overlay-text p strong {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+
+
+.end-actions {
+  margin-top: 2rem; 
+}
+
+
+#btn-ranking {
+  
+  background-color: #ffd500;
+  color: #002b5c; 
+  
+  
+  border: none;
+  border-radius: 8px; 
+  padding: 12px 24px;
+  
+
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  
+
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+
+#btn-ranking:hover {
+  background-color: #ffc400; 
+  transform: translateY(-3px); 
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+#btn-ranking:active {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}

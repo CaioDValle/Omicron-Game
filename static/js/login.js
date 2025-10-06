@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
   setupSlideshow();
   setupCamera();
@@ -43,7 +42,7 @@ function setupSlideshow() {
 
     let currentSlide = 0;
     const slides = slideshowPanel.querySelectorAll('.slide');
-    const slideInterval = 5000; // 5 segundos
+    const slideInterval = 5000;
 
     setInterval(() => {
       slides[currentSlide].classList.remove('active');
@@ -54,60 +53,29 @@ function setupSlideshow() {
 }
 
 function setupCamera() {
-  const fig = document.querySelector('.avatar-cam');
-  const camBtn = document.getElementById('btn-camera');
-  const video = document.getElementById('cam-preview');
-  const photo = document.getElementById('cam-photo');
-  const fotoInput = document.getElementById('foto');
-  const msgCamera = document.getElementById('msg-camera'); // Elemento para a mensagem
+  const cameraInput = document.getElementById('inp-camera');
+  const photoPreview = document.getElementById('cam-photo-preview');
+  const hiddenFotoInput = document.getElementById('foto');
 
-  if (!fig || !camBtn || !video || !photo || !fotoInput || !msgCamera) return;
+  if (!cameraInput || !photoPreview || !hiddenFotoInput) return;
 
-  let stream = null, previewing = false;
-
-  async function startPreview() {
-    msgCamera.textContent = ''; // Limpa mensagens anteriores
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-      video.srcObject = stream;
-      await video.play();
-      fig.classList.add('streaming');
-      previewing = true;
-    } catch (e) {
-      console.warn('Câmera indisponível:', e);
-      
-      msgCamera.textContent = 'Câmera indisponível ou permissão negada.';
+  cameraInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) {
+      return;
     }
-  }
 
-  function stopPreview() {
-    if (stream) { stream.getTracks().forEach(t => t.stop()); }
-    stream = null;
-    video.pause();
-    video.srcObject = null;
-    fig.classList.remove('streaming');
-    previewing = false;
-  }
+    const reader = new FileReader();
 
-  function captureFrame() {
-    const canvas = document.createElement('canvas');
-    const w = video.videoWidth || 640, h = video.videoHeight || 640;
-    const size = Math.min(w, h), sx = (w - size) / 2, sy = (h - size) / 2;
-    canvas.width = 640; canvas.height = 640;
-    canvas.getContext('2d').drawImage(video, sx, sy, size, size, 0, 0, 640, 640);
-    return canvas.toDataURL('image/jpeg', 0.9);
-  }
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
+      photoPreview.src = dataUrl;
+      photoPreview.style.display = 'block';
+      hiddenFotoInput.value = dataUrl;
+    };
 
-  camBtn.addEventListener('click', async () => { if (!previewing) await startPreview(); });
-  video.addEventListener('click', () => {
-    if (!previewing) return;
-    const dataUrl = captureFrame();
-    photo.src = dataUrl;
-    fotoInput.value = dataUrl;
-    fig.classList.add('captured');
-    stopPreview();
+    reader.readAsDataURL(file);
   });
-  window.addEventListener('beforeunload', stopPreview);
 }
 
 function setupForms() {
@@ -176,22 +144,45 @@ function setupForms() {
   });
 
   form.addEventListener('submit', function (event) {
+  
+    event.preventDefault();
+
     const firstInvalid = validate();
     if (firstInvalid) {
-      event.preventDefault();
       firstInvalid.focus();
-      return; 
+      return;
     }
+    
+    const submitBtn = document.getElementById('submit');
+    submitBtn.disabled = true;
+    submitBtn.value = 'Aguarde...';
+    
+    const formData = new FormData(form);
 
-    
-    try {
-      localStorage.setItem('jogador', (nomeInput.value || '').trim());
-      localStorage.setItem('email', (emailInput.value || '').trim());
-      localStorage.setItem('telefone', (telInput.value || '').trim());
-    } catch(e) {
-      console.error("Não foi possível salvar os dados no localStorage:", e);
-    }
-    
+    fetch('/', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.ok && data.id_jogador) {
+        try {
+          localStorage.setItem('id_jogador', data.id_jogador);
+          localStorage.setItem('jogador', nomeInput.value.trim());
+        } catch(e) {
+          console.error("Não foi possível salvar os dados no localStorage:", e);
+        }
+        window.location.href = `/game`;
+      } else {
+        throw new Error(data.error || 'Falha ao fazer login');
+      }
+    })
+    .catch(error => {
+      console.error('Erro no submit:', error);
+      alert('Ocorreu um erro. Tente novamente.');
+      submitBtn.disabled = false;
+      submitBtn.value = 'Jogar';
+    });
   });
 }
 
@@ -200,7 +191,13 @@ function setupSockets() {
     if (window.io) {
       const socket = io('/game');
       const onStart = (data) => {
-        const nome = (data?.jogador || data?.player || '').toString().trim();
+        if (data && data.id_jogador) {
+            try {
+                localStorage.setItem('id_jogador', data.id_jogador);
+                const nome = (data?.jogador || data?.player || '').toString().trim();
+                if (nome) localStorage.setItem('jogador', nome);
+            } catch(e) {}
+        }
         window.location.href = '/game';
       };
       socket.on('start_game', onStart);
@@ -210,4 +207,3 @@ function setupSockets() {
     console.warn('Socket login listener indisponível:', e);
   }
 }
-

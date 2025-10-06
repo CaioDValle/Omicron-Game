@@ -20,15 +20,16 @@
         <h1 class="form-title">Acesse sua Conta</h1>
         <p class="form-subtitle">Bem-vindo ao Jogo da Memória Omicron!</p>
 
-        <figure aria-hidden="true" class="avatar-cam">
-          <video id="cam-preview" playsinline muted></video>
-          <img id="cam-photo" alt="Foto capturada" />
-          <button type="button" id="btn-camera" class="cam-btn" aria-label="Abrir câmera">
-            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
-              <path d="M9.5 4a1 1 0 0 0-.8.4L7.2 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.2l-1.5-1.6a1 1 0 0 0-.8-.4H9.5zm2.5 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-            </svg>
-          </button>
-        </figure>
+        <div class="avatar-picker">
+  <label for="inp-camera" class="cam-btn-label" aria-label="Tirar ou escolher foto">
+    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+      <path d="M9.5 4a1 1 0 0 0-.8.4L7.2 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.2l-1.5-1.6a1 1 0 0 0-.8-.4H9.5zm2.5 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+    </svg>
+    <img id="cam-photo-preview" alt="Pré-visualização da foto" />
+  </label>
+  <input type="file" id="inp-camera" name="camera_file" accept="image/*" capture="user" style="display: none;">
+</div>
+        <small class="field-msg cam-msg" id="msg-camera" aria-live="polite"></small>
 
         <div class="input-group">
           <label class="label-nome" for="inp-nome">Nome Completo</label>

@@ -8,7 +8,7 @@ html, body {
   width: 100%;
   height: 100vh;
   font-family: 'Montserrat', sans-serif;
-  overflow: hidden; /* Evita barras de rolagem */
+  overflow: hidden; 
 }
 
 .login-container {
@@ -18,14 +18,14 @@ html, body {
 }
 
 .form-panel {
-  flex: 0 0 50%; /* Ocupa 50% da largura */
+  flex: 0 0 50%; 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background-color: #f8f9fa; /* Fundo claro */
-  overflow-y: auto; /* Permite rolagem se o conteúdo for grande */
+  background-color: #f8f9fa; 
+  overflow-y: auto; 
 }
 
 .login-form {
@@ -50,53 +50,51 @@ html, body {
   margin-bottom: 2rem;
 }
 
-.avatar-cam {
+.avatar-picker {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem; 
+}
+
+
+.cam-btn-label {
   width: 120px;
   height: 120px;
-  margin: 0 auto 2rem auto;
   border-radius: 50%;
-  border: 4px solid #dee2e6;
-  background-color: #e9ecef;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  position: relative;
-}
-
-.avatar-cam video,
-.avatar-cam img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: none;
-}
-
-.avatar-cam .cam-btn {
-  background: #0055a4;
-  border: none;
-  border-radius: 50%;
-  color: #fff;
+  background-color: #e9ecef; 
+  border: 4px solid #dee2e6; 
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  height: 3.5rem;
-  width: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
-  z-index: 2;
-  transition: transform 0.2s ease;
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
-.avatar-cam .cam-btn:hover {
+
+.cam-btn-label:hover {
+  border-color: #0055a4; 
   transform: scale(1.05);
 }
 
-.avatar-cam.streaming .cam-btn,
-.avatar-cam.captured .cam-btn {
-  display: none;
+
+.cam-btn-label svg {
+  width: 50px;
+  height: 50px;
+  color: #0055a4; 
+  z-index: 1; 
 }
-.avatar-cam.streaming video,
-.avatar-cam.captured img {
-  display: block;
+
+
+#cam-photo-preview {
+  display: none; 
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  z-index: 2; 
 }
 
 .input-group {
@@ -138,7 +136,7 @@ html, body {
   font-weight: 700;
   text-transform: uppercase;
   color: #fff;
-  background-color: #c41e3a; /* Vermelho Omicron */
+  background-color: #c41e3a; 
   border: none;
   border-radius: 8px;
   cursor: pointer;

@@ -6,6 +6,7 @@ def jogador(nome, telefone=None, email=None, foto=None):
         conn = mysql.connection
         with conn.cursor() as cur:
             
+            
             cur.execute("""
                 INSERT INTO jogadores (nome, telefone, email, foto)
                 VALUES (%s, %s, %s, %s)
@@ -53,7 +54,7 @@ def obter_leaderboard(limit=50):
     try:
         conn = mysql.connection
         with conn.cursor() as cur:
-         
+            # A query SQL foi atualizada aqui
             cur.execute("""
                 SELECT j.nome, j.foto, MAX(p.score) AS score
                 FROM partidas p

@@ -54,7 +54,7 @@ def obter_leaderboard(limit=50):
     try:
         conn = mysql.connection
         with conn.cursor() as cur:
-            # A query SQL foi atualizada aqui
+            
             cur.execute("""
                 SELECT j.nome, j.foto, MAX(p.score) AS score
                 FROM partidas p

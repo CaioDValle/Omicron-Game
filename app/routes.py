@@ -65,8 +65,22 @@ def submit_score():
 
 @routes.route('/leaderboard')
 def leaderboard():
-    jogadores = obter_leaderboard(5)
-    return render_template('leaderboard.html', jogadores=jogadores)
+    try:
+        jogadores_raw = obter_leaderboard(5)
+        jogadores_processed = []
+        for r in jogadores_raw:
+            player_data = dict(r)
+            
+            foto_bytes = player_data.get('foto')
+            player_data['foto'] = foto_bytes.decode('utf-8') if isinstance(foto_bytes, bytes) else foto_bytes
+            
+            jogadores_processed.append(player_data)
+            
+        return render_template('leaderboard.html', jogadores=jogadores_processed)
+    except Exception:
+        current_app.logger.exception("Erro ao carregar página do leaderboard")
+        return render_template('leaderboard.html', jogadores=[])
+
 
 @routes.route('/leaderboard_data')
 def leaderboard_data():
@@ -75,18 +89,14 @@ def leaderboard_data():
         out = []
         
         for r in items:
-            if isinstance(r, dict):
-                out.append({
-                    'name': r.get('nome'), 
-                    'photo': r.get('foto'), 
-                    'score': int(r.get('score') or 0)
-                })
-            else:
-                out.append({
-                    'name': r[0], 
-                    'photo': r[1],
-                    'score': int(r[2] or 0) 
-                })
+            foto_bytes = r.get('foto')
+            foto_str = foto_bytes.decode('utf-8') if isinstance(foto_bytes, bytes) else foto_bytes
+
+            out.append({
+                'name': r.get('nome'), 
+                'photo': foto_str,
+                'score': int(r.get('score') or 0)
+            })
                 
         return jsonify(out)
     except Exception:

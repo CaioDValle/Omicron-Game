@@ -1,7 +1,7 @@
 from flask_socketio import SocketIO, emit
 from flask import request
 
-socketio = SocketIO(cors_allowed_origins="*", async_mode="eventlet")
+socketio = SocketIO(cors_allowed_origins="*")
 
 @socketio.on('connect', namespace='/game')
 def on_connect_game():

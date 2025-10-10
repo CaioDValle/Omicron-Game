@@ -5,21 +5,9 @@ socketio = SocketIO(cors_allowed_origins="*")
 
 @socketio.on('connect', namespace='/game')
 def on_connect_game():
-    print('Cliente conectado em /game:', request.sid)
+    """
+    Este evento é disparado toda vez que um novo jogador
+    abre a página /game e se conecta ao WebSocket.
+    """
+    print(f"Cliente conectado ao namespace /game: {request.sid}")
 
-@socketio.on('my_event', namespace='/game')
-def handle_my_event(json):
-    print('received json:', json)
-    emit('my_response', {'data': 'Message received!'}, to=request.sid, namespace='/game')
-
-@socketio.on('play_game', namespace='/game')
-def handle_play_game(data):
-    try:
-        player = data.get('player') or ''
-    except (AttributeError, TypeError):
-        
-        print(f"Dados malformados recebidos de {request.sid}: {data}")
-        return 
-
-    print('play_game recebido de', request.sid, 'player=', player)
-    socketio.emit('start_game', {'player': player}, broadcast=True, namespace='/game')

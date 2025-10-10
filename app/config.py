@@ -3,7 +3,7 @@ from pathlib import Path
 from flask_mysqldb import MySQL
 from dotenv import load_dotenv
 
-CONFIG_DIR = Path(__file__).resolve().parent #caminho absoluto
+CONFIG_DIR = Path(__file__).resolve().parent 
 load_dotenv(CONFIG_DIR / "bd.env")
 
 mysql = MySQL()
@@ -22,6 +22,6 @@ def init_db(app):
     app.config['MYSQL_USER'] = db_user
     app.config['MYSQL_PASSWORD'] = db_password
     app.config['MYSQL_DB'] = db_name
-    app.config.setdefault('MYSQL_CURSORCLASS', 'DictCursor') #usar dicionário em resultado
+    app.config.setdefault('MYSQL_CURSORCLASS', 'DictCursor') 
     
     mysql.init_app(app)

@@ -15,6 +15,7 @@ def create_app():
     )
     
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev')
+    app.config['GAME_MODE'] = os.environ.get('GAME_MODE', 'evento') 
 
    
     init_db(app)

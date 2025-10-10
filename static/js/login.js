@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupSockets();
 });
 
-
 function setupSlideshow() {
   const slideshowPanel = document.querySelector('.slideshow-panel');
   const images = [
@@ -34,9 +33,7 @@ function setupSlideshow() {
       const slide = document.createElement('div');
       slide.className = 'slide';
       slide.style.backgroundImage = `url('${imgUrl}')`;
-      if (index === 0) {
-        slide.classList.add('active');
-      }
+      if (index === 0) slide.classList.add('active');
       slideshowPanel.appendChild(slide);
     });
 
@@ -61,9 +58,7 @@ function setupCamera() {
 
   cameraInput.addEventListener('change', (event) => {
     const file = event.target.files[0];
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     const reader = new FileReader();
 
@@ -99,7 +94,6 @@ function setupCamera() {
         photoPreview.style.display = 'block';
         hiddenFotoInput.value = resizedDataUrl;
       };
-      
       img.src = e.target.result;
     };
 
@@ -176,10 +170,7 @@ function setupForms() {
     event.preventDefault();
 
     const firstInvalid = validate();
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return;
-    }
+    if (firstInvalid) { firstInvalid.focus(); return; }
     
     const submitBtn = document.getElementById('submit');
     submitBtn.disabled = true;
@@ -187,51 +178,65 @@ function setupForms() {
     
     const formData = new FormData(form);
 
-    fetch('/', {
-      method: 'POST',
-      body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.ok && data.id_jogador) {
-        try {
-          localStorage.setItem('id_jogador', data.id_jogador);
-          localStorage.setItem('jogador', nomeInput.value.trim());
-        } catch(e) {
-          console.error("Não foi possível salvar os dados no localStorage:", e);
+    fetch('/', { method: 'POST', body: formData })
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        if (!data?.ok) throw new Error(data?.error || 'Falha no login');
+
+        
+        if (data.mode === 'testes' && data.redirect_url) {
+          window.location.href = data.redirect_url;
+          return;
         }
-        window.location.href = `/game`;
-      } else {
-        throw new Error(data.error || 'Falha ao fazer login');
-      }
-    })
-    .catch(error => {
-      console.error('Erro no submit:', error);
-      alert('Ocorreu um erro. Tente novamente.');
-      submitBtn.disabled = false;
-      submitBtn.value = 'Jogar';
-    });
+
+        
+        alert(`Login realizado! O jogo iniciará nas telas /game.`);
+        
+        
+        const photoPreview = document.getElementById('cam-photo-preview');
+        form.reset();
+        if (photoPreview) {
+          photoPreview.style.display = 'none';
+          photoPreview.src = '';
+        }
+        submitBtn.disabled = false;
+        submitBtn.value = 'Jogar';
+      })
+      .catch(err => {
+        console.error('Erro no submit:', err);
+        alert('Ocorreu um erro. Tente novamente.');
+        submitBtn.disabled = false;
+        submitBtn.value = 'Jogar';
+      });
   });
 }
 
 function setupSockets() {
   try {
-    if (window.io) {
-      const socket = io('/game');
-      const onStart = (data) => {
-        if (data && data.id_jogador) {
-            try {
-                localStorage.setItem('id_jogador', data.id_jogador);
-                const nome = (data?.jogador || data?.player || '').toString().trim();
-                if (nome) localStorage.setItem('jogador', nome);
-            } catch(e) {}
-        }
-        window.location.href = '/game';
-      };
-      socket.on('start_game', onStart);
-      socket.on('game_start', onStart);
-    }
+    if (!window.io) return;
+    const socket = io('/game');
+
+    socket.on('connect', () => {
+      console.log('[login.js] Socket conectado:', socket.id);
+    });
+
+   
+    const onStart = (data) => {
+      try {
+        if (data?.id_jogador) localStorage.setItem('id_jogador', data.id_jogador);
+        const nome = (data?.jogador || data?.player || '').toString().trim();
+        if (nome) localStorage.setItem('jogador', nome);
+      } catch (_) {}
+      console.log('[login.js] game_start recebido (login page).');
+    };
+
+    socket.on('start_game', onStart);
+    socket.on('game_start', onStart);
   } catch (e) {
     console.warn('Socket login listener indisponível:', e);
   }
 }
+

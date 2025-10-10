@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_panel.css') }}">
+  <title>Painel do Admin</title>
+  
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h1>Painel de Controle</h1>
+        <a class="logout" href="{{ url_for('routes.admin_logout') }}">Sair</a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="mode-section">
+        <div class="mode-label">Modo Atual</div>
+        <span class="mode-value {{ mode }}">{{ mode }}</span>
+      </div>
+
+      <p class="section-title">Selecione o modo de operação</p>
+
+      <div class="buttons-grid">
+        <form method="post" action="{{ url_for('routes.admin_set_mode') }}">
+          <input type="hidden" name="mode" value="evento">
+          <button class="b-evento" type="submit">
+            <span>Modo Evento</span>
+          </button>
+        </form>
+
+        <form method="post" action="{{ url_for('routes.admin_set_mode') }}">
+          <input type="hidden" name="mode" value="testes">
+          <button class="b-testes" type="submit">
+            <span>Modo Testes</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="info-box">
+        <strong>💡 Funcionamento:</strong> O modo <strong>Evento</strong> é usado para acessar o /game sem redirecionar, como será no evento. O modo <strong>Testes</strong> redireciona para facilitar o desenvolvimento.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

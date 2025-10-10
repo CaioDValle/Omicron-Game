@@ -54,23 +54,12 @@
       </form>
     </div>
 
-    <!-- slides -->
     <div class="slideshow-panel">
     </div>
 
   </div>
 
   <script src="https://cdn.socket.io/4.7.4/socket.io.min.js" crossorigin="anonymous"></script>
-  <script>
-    (function(){
-      const socket = io('/game');
-      socket.on('game_start', (data) => {
-        const nome = (data && data.jogador ? String(data.jogador) : '').trim();
-        if (nome) { try { localStorage.setItem('jogador', nome); } catch(_) {} }
-        window.location.href = '/game';
-      });
-    })();
-  </script>
   <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 </html>

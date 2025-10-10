@@ -66,7 +66,9 @@ function submitScore(id_jogador, score, game_time) {
     score: String(score),
   });
   return fetch('/submit_score', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: payload,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: payload,
   }).catch(() => {});
 }
 
@@ -181,6 +183,25 @@ const loadGame = () => {
   if (movesEl) movesEl.textContent = '0';
 };
 
+function resetGame() {
+  if (loop) { clearInterval(loop); loop = null; }
+  gameOver = false;
+  timerStarted = false;
+  countdownRunning = false;
+  moves = 0;
+  pairsFound = 0;
+  remainingTime = MAX_TIME;
+  firstCard = '';
+  secondCard = '';
+  if (timer) {
+    timer.classList.remove('warn', 'danger');
+    timer.textContent = formatMMSS(MAX_TIME);
+  }
+  if (movesEl) movesEl.textContent = '0';
+  loadGame();
+  setInteractionsLocked(true);
+}
+
 const MAX_TIME = 90;
 let loop = null;
 
@@ -213,11 +234,13 @@ function onTimeUp() {
 function startGameCountdown(seconds = 5) {
   if (countdownRunning || timerStarted) return;
   countdownRunning = true;
+
+  // Garante estado limpo antes de iniciar
   if (loop) { clearInterval(loop); loop = null; }
   gameOver = false;
+  timerStarted = false;
 
   const overlay = document.getElementById('overlay');
-  
   if (!overlay) {
     console.warn('Sem overlay: iniciando direto');
     setInteractionsLocked(false);
@@ -256,7 +279,12 @@ function startGameCountdown(seconds = 5) {
   const countdownInterval = setInterval(updateCountdown, 1000);
 }
 
+let __GAME_BOOTED__ = false;
+
 document.addEventListener('DOMContentLoaded', () => {
+  if (__GAME_BOOTED__) return;
+  __GAME_BOOTED__ = true;
+
   console.log('[game.js] DOM pronto');
   grid = document.querySelector('.grid');
   spanPlayer = document.querySelector('.jogador');
@@ -268,25 +296,36 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  
   try {
     const params = new URLSearchParams(window.location.search);
     const idQ = params.get('id_jogador');
+    const nomeQ = params.get('nome');
+    const auto = params.get('autostart') === '1';
     if (idQ) localStorage.setItem('id_jogador', idQ);
+    if (nomeQ) localStorage.setItem('jogador', nomeQ);
+    if (spanPlayer && nomeQ) spanPlayer.textContent = nomeQ;
+
+    if (auto) {
+      resetGame();
+      setTimeout(() => startGameCountdown(5), 0);
+    }
   } catch (_) {}
 
+  
   loadGame();
   setInteractionsLocked(true);
   startBgMusic();
 
+  
   if (!window.io) {
     console.warn('Socket.IO client não carregado.');
   } else {
     const socket = io('/game');
-    socket.on('connect', () => console.log('Socket conectado:', socket.id));
-    socket.on('connect_error', (err) => console.warn('Socket erro:', err));
+    socket.on('connect', () => console.log('[game.js] Socket conectado:', socket.id));
+    socket.on('connect_error', (err) => console.warn('[game.js] Socket erro:', err));
 
     const onStart = (data) => {
+      console.log('[game.js] game_start recebido!', data);
       const nome = (data && (data.jogador || data.player) ? String(data.jogador || data.player) : '').trim();
       if (spanPlayer && nome) spanPlayer.textContent = nome;
 
@@ -297,22 +336,18 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) {}
       }
 
-      const alreadyRunning = loop || timerStarted || countdownRunning;
-      if (!alreadyRunning) startGameCountdown(5);
+      
+      resetGame();
+      startGameCountdown(5);
     };
 
     socket.on('start_game', onStart);
     socket.on('game_start', onStart);
   }
 
-  const idJogadorLogado = localStorage.getItem('id_jogador');
+  
   const nomeJogadorSalvo = localStorage.getItem('jogador');
   if (spanPlayer && nomeJogadorSalvo) spanPlayer.textContent = nomeJogadorSalvo;
 
-  if (idJogadorLogado) {
-    console.log('[game.js] id_jogador presente, iniciando...');
-    startGameCountdown(5);
-  } else {
-    console.log('[game.js] aguardando evento do socket ou login');
-  }
+  console.log('[game.js] Pronto. Aguardando evento de início do jogo via socket.');
 });

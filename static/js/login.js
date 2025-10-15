@@ -1,82 +1,75 @@
+// ficheiro: app/static/js/login.js
+
+// --- Funções de Notificação e Utilitários ---
 function showToast(title, message, type = 'success') {
-    const existing = document.querySelector('.toast');
-    if (existing) existing.remove();
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
 
-    const icons = {
-        success: '✅',
-        error: '⚠️',
-        info: 'ℹ️'
-    };
+  const icons = {
+    success: '✅',
+    error: '⚠️',
+    info: 'ℹ️'
+  };
 
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `
-        <div class="toast-icon">${icons[type] || icons.info}</div>
-        <div class="toast-content">
-            <div class="toast-title">${title}</div>
-            <div class="toast-message">${message}</div>
-        </div>
-        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
-    `;
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type] || icons.info}</div>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+      <div class="toast-message">${message}</div>
+    </div>
+    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+  `;
 
-    document.body.appendChild(toast);
-    setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 300);
-    }, 5000);
+  document.body.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 5000);
 }
 
-function setSubmitButtonState(enabled, text = 'Jogar') {
-    const submitBtn = document.getElementById('submit');
-    if (submitBtn) {
-        submitBtn.disabled = !enabled;
-        const span = submitBtn.querySelector('span');
-        if (span) {
-            span.textContent = text;
-        }
-    }
-}
-
+// --- Funções de Configuração da Página ---
 
 function setupSlideshow() {
-    const slideshowPanel = document.querySelector('.slideshow-panel');
-    const images = [
-        '/static/img/empresaomicron1.jpg',
-        '/static/img/empresaomicron2.jpg',
-        '/static/img/empresaomicron3.jpg',
-        '/static/img/empresaomicron5.jpg'
-    ];
+  const slideshowPanel = document.querySelector('.slideshow-panel');
+  const images = [
+    '/static/img/empresaomicron1.jpg',
+    '/static/img/empresaomicron2.jpg',
+    '/static/img/empresaomicron3.jpg',
+    '/static/img/empresaomicron5.jpg'
+  ];
 
-    if (!slideshowPanel || images.length === 0) return;
+  if (!slideshowPanel || images.length === 0) return;
 
-    let loadedImages = 0;
-    images.forEach(src => {
-        const img = new Image();
-        img.src = src;
-        img.onload = img.onerror = () => {
-            loadedImages++;
-            if (loadedImages === images.length) initSlideshow();
-        };
+  let loadedImages = 0;
+  images.forEach(src => {
+    const img = new Image();
+    img.src = src;
+    img.onload = img.onerror = () => {
+      loadedImages++;
+      if (loadedImages === images.length) initSlideshow();
+    };
+  });
+
+  function initSlideshow() {
+    images.forEach((imgUrl, index) => {
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      slide.style.backgroundImage = `url('${imgUrl}')`;
+      if (index === 0) slide.classList.add('active');
+      slideshowPanel.appendChild(slide);
     });
 
-    function initSlideshow() {
-        images.forEach((imgUrl, index) => {
-            const slide = document.createElement('div');
-            slide.className = 'slide';
-            slide.style.backgroundImage = `url('${imgUrl}')`;
-            if (index === 0) slide.classList.add('active');
-            slideshowPanel.appendChild(slide);
-        });
-
-        let currentSlide = 0;
-        const slides = slideshowPanel.querySelectorAll('.slide');
-        setInterval(() => {
-            slides[currentSlide].classList.remove('active');
-            currentSlide = (currentSlide + 1) % slides.length;
-            slides[currentSlide].classList.add('active');
-        }, 5000);
-    }
+    let currentSlide = 0;
+    const slides = slideshowPanel.querySelectorAll('.slide');
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 5000);
+  }
 }
 
 function setupCamera() {
@@ -90,8 +83,8 @@ function setupCamera() {
         const file = event.target.files[0];
         if (!file) return;
 
-        if (file.size > 5 * 1024 * 1024) { // 5MB
-            showToast('Arquivo muito grande', 'A foto deve ter no máximo 5MB', 'error');
+        if (file.size > 10 * 1024 * 1024) { // Limite de 10MB
+            showToast('Ficheiro muito grande', 'A foto deve ter no máximo 10MB.', 'error');
             cameraInput.value = '';
             return;
         }
@@ -129,30 +122,23 @@ function setupCamera() {
 
                 const resizedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
 
-                if (resizedDataUrl.length > 700000) { // ~700KB
-                    showToast('Foto muito grande', 'Tente tirar outra foto com melhor iluminação', 'error');
-                    cameraInput.value = '';
-                    return;
-                }
-
                 photoPreview.src = resizedDataUrl;
                 photoPreview.style.display = 'block';
                 hiddenFotoInput.value = resizedDataUrl;
-                
-                showToast('Foto capturada!', 'Sua foto foi adicionada com sucesso', 'success');
+                showToast('Foto capturada!', 'A sua foto foi adicionada com sucesso.', 'success');
             } catch (error) {
                 console.error('Erro ao processar imagem:', error);
-                showToast('Erro ao processar foto', 'Tente novamente com uma foto menor', 'error');
+                showToast('Erro ao processar foto', 'Tente novamente.', 'error');
                 cameraInput.value = '';
             } finally {
-                URL.revokeObjectURL(objectURL);
+                URL.revokeObjectURL(objectURL); // Liberta a memória
             }
         };
-        
+
         img.onerror = () => {
-            showToast('Erro ao carregar foto', 'Formato de imagem inválido', 'error');
+            showToast('Erro ao carregar foto', 'O formato de imagem pode ser inválido.', 'error');
             cameraInput.value = '';
-            URL.revokeObjectURL(objectURL);
+            URL.revokeObjectURL(objectURL); // Liberta a memória
         };
         
         img.src = objectURL;
@@ -160,149 +146,168 @@ function setupCamera() {
 }
 
 function setupForms() {
-    const form = document.querySelector('.login-form');
-    const nomeInput = document.getElementById('inp-nome');
-    const emailInput = document.getElementById('inp-email');
-    const telInput = document.getElementById('inp-telefone');
-    const msgNome = document.getElementById('msg-nome');
-    const msgEmail = document.getElementById('msg-email');
-    const msgTel = document.getElementById('msg-telefone');
+  const form = document.querySelector('.login-form');
+  const nomeInput = document.getElementById('inp-nome');
+  const emailInput = document.getElementById('inp-email');
+  const telInput = document.getElementById('inp-telefone');
+  const msgNome = document.getElementById('msg-nome');
+  const msgEmail = document.getElementById('msg-email');
+  const msgTel = document.getElementById('msg-telefone');
 
-    if (!form) return;
+  if (!form) return;
 
-    function setError(input, msgEl, message) {
-        const group = input?.closest('.input-group');
-        if (!group || !msgEl) return;
-        if (message) {
-            group.classList.add('field-error');
-            msgEl.textContent = message;
-            msgEl.classList.add('show');
-            input.setAttribute('aria-invalid', 'true');
-        } else {
-            group.classList.remove('field-error');
-            msgEl.textContent = '';
-            msgEl.classList.remove('show');
-            input.removeAttribute('aria-invalid');
-        }
+  function setError(input, msgEl, message) {
+    const group = input?.closest('.input-group');
+    if (!group || !msgEl) return;
+    if (message) {
+      group.classList.add('field-error');
+      msgEl.textContent = message;
+      msgEl.classList.add('show');
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      group.classList.remove('field-error');
+      msgEl.textContent = '';
+      msgEl.classList.remove('show');
+      input.removeAttribute('aria-invalid');
     }
+  }
 
-    function validate() {
-        let firstInvalid = null;
-        const focus = (el) => { if (!firstInvalid) firstInvalid = el; };
+  function validate() {
+    let firstInvalid = null;
+    const focus = (el) => { if (!firstInvalid) firstInvalid = el; };
 
-        const nome = nomeInput.value.trim();
-        if (!nome) { setError(nomeInput, msgNome, 'Informe seu nome.'); focus(nomeInput); }
-        else if (nome.length < 3) { setError(nomeInput, msgNome, 'Mínimo de 3 caracteres.'); focus(nomeInput); }
-        else setError(nomeInput, msgNome, '');
+    const nome = nomeInput.value.trim();
+    if (!nome) { setError(nomeInput, msgNome, 'Informe o seu nome.'); focus(nomeInput); }
+    else if (nome.length < 3) { setError(nomeInput, msgNome, 'Mínimo de 3 caracteres.'); focus(nomeInput); }
+    else setError(nomeInput, msgNome, '');
 
-        const email = emailInput.value.trim();
-        if (!email) { setError(emailInput, msgEmail, 'Informe seu e-mail.'); focus(emailInput); }
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(emailInput, msgEmail, 'E-mail inválido.'); focus(emailInput); }
-        else setError(emailInput, msgEmail, '');
+    const email = emailInput.value.trim();
+    if (!email) { setError(emailInput, msgEmail, 'Informe o seu e-mail.'); focus(emailInput); }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(emailInput, msgEmail, 'E-mail inválido.'); focus(emailInput); }
+    else setError(emailInput, msgEmail, '');
 
-        const telDigits = telInput.value.replace(/\D/g, '');
-        if (!telDigits) { setError(telInput, msgTel, 'Informe seu telefone.'); focus(telInput); }
-        else if (telDigits.length < 10) { setError(telInput, msgTel, 'Telefone inválido.'); focus(telInput); }
-        else setError(telInput, msgTel, '');
+    const telDigits = telInput.value.replace(/\D/g, '');
+    if (!telDigits) { setError(telInput, msgTel, 'Informe o seu telefone.'); focus(telInput); }
+    else if (telDigits.length < 10) { setError(telInput, msgTel, 'Telefone inválido.'); focus(telInput); }
+    else setError(telInput, msgTel, '');
 
-        return firstInvalid;
+    return firstInvalid;
+  }
+
+  telInput?.addEventListener('input', (e) => {
+    let value = e.target.value.replace(/\D/g, '').substring(0, 11);
+    if (value.length > 10) {
+      e.target.value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    } else if (value.length > 5) {
+      e.target.value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    } else if (value.length > 2) {
+      e.target.value = value.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+    } else if (value.length > 0) {
+      e.target.value = value.replace(/(\d{0,2})/, '($1');
+    } else {
+      e.target.value = '';
     }
+  });
 
-    telInput?.addEventListener('input', (e) => {
-        let value = e.target.value.replace(/\D/g, '');
-        value = value.substring(0, 11);
-        if (value.length > 10) {
-            e.target.value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-        } else if (value.length > 5) {
-            e.target.value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
-        } else if (value.length > 2) {
-            e.target.value = value.replace(/(\d{2})(\d{0,5})/, '($1) $2');
-        } else if (value.length > 0) {
-            e.target.value = value.replace(/(\d{0,2})/, '($1');
-        } else {
-            e.target.value = '';
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    const firstInvalid = validate();
+    if (firstInvalid) { firstInvalid.focus(); return; }
+
+    const submitBtn = document.getElementById('submit');
+    const btnSpan = submitBtn.querySelector('span');
+    submitBtn.disabled = true;
+    btnSpan.textContent = 'Aguarde...';
+
+    const formData = new FormData(form);
+
+    fetch('/', { method: 'POST', body: formData })
+      .then(response => response.json().then(data => ({ status: response.status, body: data })))
+      .then(({ status, body }) => {
+        if (!body.ok) {
+           throw new Error(body.error || `Erro ${status}`);
         }
-    });
 
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
+        if (body.mode === 'testes' && body.redirect_url) {
+          showToast('Sucesso!', 'A redirecionar para o jogo...', 'success');
+          setTimeout(() => window.location.href = body.redirect_url, 1500);
+          return;
+        }
 
-        const firstInvalid = validate();
-        if (firstInvalid) { firstInvalid.focus(); return; }
+        showToast('Login realizado!', 'O jogo irá iniciar no ecrã principal.', 'success');
 
-        setSubmitButtonState(false, 'Aguarde...');
+        const photoPreview = document.getElementById('cam-photo-preview');
+        form.reset();
+        if (photoPreview) {
+          photoPreview.style.display = 'none';
+          photoPreview.src = '';
+        }
+        // O botão será reativado pelo evento do socket, não aqui.
+      })
+      .catch(err => {
+        console.error('Erro no submit:', err);
+        showToast('Erro!', err.message || 'Ocorreu um erro. Tente novamente.', 'error');
+        submitBtn.disabled = false; // Reativa em caso de erro
+        btnSpan.textContent = 'Jogar';
+      });
+  });
+}
 
-        const formData = new FormData(form);
+// --- Lógica do WebSocket ---
+let gameWasPreviouslyActive = false; // Guarda o estado anterior
 
-        fetch('/', { method: 'POST', body: formData })
-            .then(response => {
-                if (response.status === 409) { // Conflito: Jogo em andamento
-                     return response.json().then(err => { throw new Error(err.error || 'Jogo em andamento'); });
-                }
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then(data => {
-                if (!data?.ok) throw new Error(data?.error || 'Falha no login');
+// NOVO: Função central para atualizar o botão de Jogar
+function updateButtonState(isActive) {
+  const submitBtn = document.getElementById('submit');
+  const btnSpan = submitBtn?.querySelector('span');
+  if (!submitBtn || !btnSpan) return;
 
-                if (data.mode === 'testes' && data.redirect_url) {
-                    showToast('Sucesso!', 'Redirecionando para o jogo...', 'success');
-                    setTimeout(() => window.location.href = data.redirect_url, 1500);
-                    return;
-                }
-
-                showToast('Login realizado!', 'O jogo iniciará nas telas /game', 'success');
-
-                const photoPreview = document.getElementById('cam-photo-preview');
-                form.reset();
-                if (photoPreview) {
-                    photoPreview.style.display = 'none';
-                    photoPreview.src = '';
-                }
-            })
-            .catch(err => {
-                console.error('Erro no submit:', err.message);
-                showToast('Erro!', err.message || 'Ocorreu um erro. Tente novamente.', 'error');
-                setSubmitButtonState(true, 'Jogar');
-            });
-    });
+  if (isActive) {
+    submitBtn.disabled = true;
+    btnSpan.textContent = 'Jogo em Andamento';
+    submitBtn.classList.add('locked');
+    gameWasPreviouslyActive = true; // Marca que o jogo esteve ativo
+  } else {
+    submitBtn.disabled = false;
+    btnSpan.textContent = 'Jogar';
+    submitBtn.classList.remove('locked');
+    // Se o jogo estava ativo ANTES e AGORA não está, significa que acabou de terminar.
+    if (gameWasPreviouslyActive) {
+      showToast('Pronto para jogar!', 'A partida anterior terminou. Pode iniciar um novo jogo.', 'success');
+      gameWasPreviouslyActive = false; // Reseta o estado
+    }
+  }
 }
 
 function setupSockets() {
-    try {
-        if (!window.io) return;
-        const socket = io('/game');
+  try {
+    if (!window.io) return;
+    const socket = io('/game');
 
-        socket.on('connect', () => console.log('[login.js] Socket conectado:', socket.id));
+    socket.on('connect', () => {
+      console.log('[login.js] Socket conectado:', socket.id);
+      // O servidor enviará o estado atual do jogo automaticamente ao conectar
+    });
 
-        socket.on('game_state', (data) => {
-            console.log('[login.js] Estado inicial do jogo:', data);
-            const isActive = data.is_active;
-            setSubmitButtonState(!isActive, isActive ? 'Jogo em Andamento' : 'Jogar');
-        });
+    // ATUALIZADO: "Ouvinte" principal para o estado do jogo
+    socket.on('game_state', (data) => {
+      console.log('Estado do jogo recebido:', data);
+      if (typeof data.is_active !== 'undefined') {
+        updateButtonState(data.is_active);
+      }
+    });
 
-        const onStart = (data) => {
-            console.log('[login.js] Evento de início de jogo recebido.');
-            setSubmitButtonState(false, 'Jogo em Andamento');
-        };
-
-        socket.on('game_over', () => {
-            console.log('[login.js] Evento de fim de jogo recebido.');
-            showToast('Jogo Terminou', 'Um novo jogador já pode se registrar.', 'info');
-            setSubmitButtonState(true, 'Jogar');
-        });
-
-        socket.on('start_game', onStart);
-        socket.on('game_start', onStart); // Mantendo para compatibilidade
-    } catch (e) {
-        console.warn('Socket login listener indisponível:', e);
-    }
+  } catch (e) {
+    console.warn('Socket indisponível:', e);
+  }
 }
 
+// --- Inicialização ---
 document.addEventListener('DOMContentLoaded', () => {
-    setupSlideshow();
-    setupCamera();
-    setupForms();
-    setupSockets();
+  setupSlideshow();
+  setupCamera();
+  setupForms();
+  setupSockets(); // Conecta-se e obtém o estado inicial do jogo
 });
 

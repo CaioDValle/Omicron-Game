@@ -413,8 +413,12 @@
       background: #f8f9fa;
       color: #495057;
     }
-
     
+    #submit.locked:hover {
+      background-color: #5a6268; 
+      transform: none; 
+    }
+
     @media (max-width: 900px) {
       .login-container {
         flex-direction: column;

@@ -1,3 +1,5 @@
+// ficheiro: app/static/js/game.js
+
 let grid = document.querySelector('.grid');
 let spanPlayer = document.querySelector('.jogador');
 let timer = document.querySelector('.timer');
@@ -20,6 +22,7 @@ let timerStarted = false;
 let gameOver = false;
 let countdownRunning = false;
 let interactionsLocked = true;
+let socket; // Tornar o socket acessível globalmente neste script
 
 function setInteractionsLocked(locked) {
   interactionsLocked = !!locked;
@@ -31,6 +34,8 @@ let pairsFound = 0;
 let remainingTime = 90;
 const CRITICAL_WARN = 30;
 const CRITICAL_DANGER = 10;
+const MAX_TIME = 90;
+let loop = null;
 
 const formatMMSS = (s) => {
   const m = Math.floor(s / 60);
@@ -82,6 +87,14 @@ function startBgMusic() {
   tryPlay();
 }
 
+// NOVO: Função para avisar o servidor que o jogo acabou
+function notifyGameEnd() {
+  if (socket && socket.connected) {
+    console.log('[game.js] A notificar o fim do jogo para o servidor.');
+    socket.emit('game_over', {}, { namespace: '/game' });
+  }
+}
+
 function showEndOverlay(title, score) {
   const html = `
     <h2>${title}</h2>
@@ -113,13 +126,17 @@ function endGame(title) {
   if (gameOver) return;
   clearInterval(loop); loop = null; gameOver = true;
   const score = computeScore();
+
+  // ATUALIZADO: Chama a notificação aqui
+  notifyGameEnd();
+
   showEndOverlay(title, score);
 }
 
 const checkEndgame = () => {
   const disabledCards = document.querySelectorAll('.disabled-card');
   if (disabledCards.length === cartas.length * 2) {
-    endGame('Parabéns! Você concluiu o jogo!');
+    endGame('Parabéns! Concluiu o jogo!');
   }
 };
 
@@ -202,9 +219,6 @@ function resetGame() {
   setInteractionsLocked(true);
 }
 
-const MAX_TIME = 90;
-let loop = null;
-
 const startTimer = () => {
   if (loop) clearInterval(loop);
   gameOver = false;
@@ -234,14 +248,13 @@ function onTimeUp() {
 function startGameCountdown(seconds = 5) {
   if (countdownRunning || timerStarted) return;
   countdownRunning = true;
-
   if (loop) { clearInterval(loop); loop = null; }
   gameOver = false;
   timerStarted = false;
 
   const overlay = document.getElementById('overlay');
   if (!overlay) {
-    console.warn('Sem overlay: iniciando direto');
+    console.warn('Sem overlay: a iniciar diretamente');
     setInteractionsLocked(false);
     startTimer();
     timerStarted = true;
@@ -310,18 +323,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (_) {}
 
-  
   loadGame();
   setInteractionsLocked(true);
   startBgMusic();
 
-  
   if (!window.io) {
-    console.warn('Socket.IO client não carregado.');
+    console.warn('Cliente Socket.IO não carregado.');
   } else {
-    const socket = io('/game');
+    // ATUALIZADO: Atribui à variável global
+    socket = io('/game');
     socket.on('connect', () => console.log('[game.js] Socket conectado:', socket.id));
-    socket.on('connect_error', (err) => console.warn('[game.js] Socket erro:', err));
+    socket.on('connect_error', (err) => console.warn('[game.js] Erro no Socket:', err));
 
     const onStart = (data) => {
       console.log('[game.js] game_start recebido!', data);
@@ -343,9 +355,8 @@ document.addEventListener('DOMContentLoaded', () => {
     socket.on('game_start', onStart);
   }
 
-  
   const nomeJogadorSalvo = localStorage.getItem('jogador');
   if (spanPlayer && nomeJogadorSalvo) spanPlayer.textContent = nomeJogadorSalvo;
 
-  console.log('[game.js] Pronto. Aguardando evento de início do jogo via socket.');
+  console.log('[game.js] Pronto. A aguardar evento de início do jogo via socket.');
 });

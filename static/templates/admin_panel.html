@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_panel.css') }}">
   <title>Painel do Admin</title>
-  
-</style>
 </head>
 <body>
   <div class="container">
@@ -47,9 +45,54 @@
       </div>
 
       <div class="info-box">
-        <strong>💡 Funcionamento:</strong> O modo <strong>Evento</strong> é usado para acessar o /game sem redirecionar, como será no evento. O modo <strong>Testes</strong> redireciona para facilitar o desenvolvimento.
+        <strong>💡 Funcionamento:</strong> O modo <strong>Evento</strong> é usado para o jogo iniciar sem redirecionar o login. O modo <strong>Testes</strong> redireciona o login para o jogo para facilitar o desenvolvimento.
       </div>
+      
+      <div id="game-active-warning-container" class="game-active-warning" {% if not is_game_active %}hidden{% endif %}>
+        <div class="warning-header">
+          <span class="warning-icon">⚠️</span>
+          <strong>Atenção: Jogo em Andamento</strong>
+        </div>
+        <p>Se o jogo travou, use os botões abaixo para gerir a partida atual.</p>
+        
+        <div class="action-buttons">
+          <form method="post" action="{{ url_for('routes.admin_reset_game_state') }}">
+            <button type="submit" class="btn-reset">Forçar Fim do Jogo</button>
+          </form>
+          <form method="post" action="{{ url_for('routes.admin_reload_game') }}">
+            <button type="submit" class="btn-reload">Recarregar Mesmo Jogo</button>
+          </form>
+        </div>
+      </div>
+
     </div>
   </div>
+
+  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const warningContainer = document.getElementById('game-active-warning-container');
+      
+      if (window.io) {
+        const socket = io('/game');
+
+        socket.on('connect', () => {
+          console.log('Painel de Admin conectado ao WebSocket.');
+        });
+
+        socket.on('game_state', (data) => {
+          console.log('Estado do jogo recebido no admin:', data);
+          if (data.is_active) {
+            warningContainer.removeAttribute('hidden');
+          } else {
+            warningContainer.setAttribute('hidden', '');
+          }
+        });
+      } else {
+        console.error('Cliente Socket.IO não carregado.');
+      }
+    });
+  </script>
 </body>
 </html>
+

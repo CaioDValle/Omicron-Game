@@ -87,5 +87,100 @@
 
     <footer></footer>
   </div>
+
+<script>
+    (function () {
+      const ms = 15000; // 15 segundos
+
+      const createRedirectMessage = () => {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.85);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+          opacity: 0;
+          transition: opacity 0.5s ease-in-out;
+        `;
+
+        const message = document.createElement('div');
+        message.style.cssText = `
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          padding: clamp(2.5rem, 5vh, 8rem) clamp(3rem, 6vw, 10rem);
+          border-radius: clamp(20px, 3vw, 60px);
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+          text-align: center;
+          transform: scale(0.9);
+          transition: transform 0.5s ease-in-out;
+        `;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let iconSize = '64px';
+        let titleSize = '1.8rem';
+        let textSize = '1.1rem';
+
+        // Full HD vertical (1080×1920)
+        if (vw >= 1080 && vw < 2160 && vh >= 1920) {
+          iconSize = '120px';
+          titleSize = '3.5rem';
+          textSize = '2rem';
+        }
+        // 4K vertical (2160×3840)
+        else if (vw >= 2160 && vh >= 3840) {
+          iconSize = '240px';
+          titleSize = '7rem';
+          textSize = '4rem';
+        }
+        
+        else if (vw < 768) {
+          iconSize = '48px';
+          titleSize = '1.5rem';
+          textSize = '1rem';
+        }
+
+        message.innerHTML = `
+          <svg style="width:${iconSize};height:${iconSize};margin-bottom:clamp(1rem, 2vh, 3rem);animation:spin 2s linear infinite;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+          <h2 style="color:white;font-size:${titleSize};margin:0 0 clamp(0.5rem, 1vh, 1.5rem);font-weight:700;font-family:'Montserrat',sans-serif;">
+            Redirecionando...
+          </h2>
+          <p style="color:rgba(255,255,255,0.9);font-size:${textSize};margin:0;font-family:'Montserrat',sans-serif;">
+            Preparando a próxima partida
+          </p>
+          <style>
+            @keyframes spin {
+              from { transform: rotate(0deg); }
+              to { transform: rotate(360deg); }
+            }
+          </style>
+        `;
+
+        overlay.appendChild(message);
+        document.body.appendChild(overlay);
+
+        requestAnimationFrame(() => {
+          overlay.style.opacity = '1';
+          message.style.transform = 'scale(1)';
+        });
+      };
+
+      setTimeout(() => {
+        createRedirectMessage();
+      }, ms - 3000);
+
+      setTimeout(() => {
+        window.location.href = "{{ url_for('routes.game') }}";
+      }, ms);
+    })();
+  </script>
 </body>
 </html>

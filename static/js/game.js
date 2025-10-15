@@ -235,7 +235,6 @@ function startGameCountdown(seconds = 5) {
   if (countdownRunning || timerStarted) return;
   countdownRunning = true;
 
-  // Garante estado limpo antes de iniciar
   if (loop) { clearInterval(loop); loop = null; }
   gameOver = false;
   timerStarted = false;
@@ -336,7 +335,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) {}
       }
 
-      
       resetGame();
       startGameCountdown(5);
     };

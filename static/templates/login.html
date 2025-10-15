@@ -3,64 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login Omicron</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <title>Login | Jogo da Memória Omicron</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
-</head>
+  </head>
 <body>
-
-  
   <div class="login-container">
-
-    
     <div class="form-panel">
-      <form method="post" action="/" id="login-form" class="login-form" autocomplete="off" role="main" novalidate>
+      <div class="logo-section">
+        <div class="logo-icon"><img src="{{ url_for('static', filename='img/aspas.svg') }}" alt="Ícone Omicron"></div>
+      </div>
+
+      <form method="post" action="/" id="login-form" class="login-form" autocomplete="off" novalidate>
         <h1 class="form-title">Acesse sua Conta</h1>
         <p class="form-subtitle">Bem-vindo ao Jogo da Memória Omicron!</p>
 
         <div class="avatar-picker">
-  <label for="inp-camera" class="cam-btn-label" aria-label="Tirar ou escolher foto">
-    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
-      <path d="M9.5 4a1 1 0 0 0-.8.4L7.2 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.2l-1.5-1.6a1 1 0 0 0-.8-.4H9.5zm2.5 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-    </svg>
-    <img id="cam-photo-preview" alt="Pré-visualização da foto" />
-  </label>
-  <input type="file" id="inp-camera" name="camera_file" accept="image/*" capture="user" style="display: none;">
-</div>
-        <small class="field-msg cam-msg" id="msg-camera" aria-live="polite"></small>
+          <label for="inp-camera" class="cam-btn-label" aria-label="Tirar ou escolher foto">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+              <path d="M9.5 4a1 1 0 0 0-.8.4L7.2 6H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.2l-1.5-1.6a1 1 0 0 0-.8-.4H9.5zm2.5 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+            </svg>
+            <img id="cam-photo-preview" alt="Pré-visualização da foto" />
+          </label>
+          <input type="file" id="inp-camera" name="camera_file" accept="image/*" capture="user" style="display: none;">
+        </div>
 
         <div class="input-group">
-          <label class="label-nome" for="inp-nome">Nome Completo</label>
-          <input id="inp-nome" type="text" class="text" name="jogador" placeholder="Digite seu nome" tabindex="1" required />
+          <label for="inp-nome">Nome Completo</label>
+          <div class="input-wrapper" data-icon="👤">
+            <input id="inp-nome" type="text" class="text" name="jogador" placeholder="Digite seu nome" tabindex="1" required />
+          </div>
           <small class="field-msg" id="msg-nome" aria-live="polite"></small>
         </div>
 
         <div class="input-group">
-          <label class="label-email" for="inp-email">Email</label>
-          <input id="inp-email" type="email" class="text" name="email" placeholder="exemplo@email.com" tabindex="2" required />
+          <label for="inp-email">Email</label>
+          <div class="input-wrapper" data-icon="📧">
+            <input id="inp-email" type="email" class="text" name="email" placeholder="exemplo@email.com" tabindex="2" required />
+          </div>
           <small class="field-msg" id="msg-email" aria-live="polite"></small>
         </div>
 
         <div class="input-group">
-          <label class="label-telefone" for="inp-telefone">Telefone</label>
-          <input id="inp-telefone" type="tel" class="text" name="telefone" placeholder="(00) 00000-0000" tabindex="3" required />
+          <label for="inp-telefone">Telefone</label>
+          <div class="input-wrapper" data-icon="📱">
+            <input id="inp-telefone" type="tel" class="text" name="telefone" placeholder="(00) 00000-0000" tabindex="3" required />
+          </div>
           <small class="field-msg" id="msg-telefone" aria-live="polite"></small>
         </div>
 
         <input type="hidden" name="foto" id="foto" />
-        <input id="submit" type="submit" value="Jogar" />
+        <button id="submit" type="submit"><span>Jogar</span></button>
       </form>
     </div>
 
-    <div class="slideshow-panel">
-    </div>
-
+    <div class="slideshow-panel"></div>
+    <script src="{{ url_for('static', filename='js/login.js') }}" defer></script>
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js" crossorigin="anonymous" defer></script>
   </div>
-
-  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js" crossorigin="anonymous"></script>
-  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
-</body>
-</html>
 

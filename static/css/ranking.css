@@ -21,7 +21,6 @@ body {
   min-height: 100vh;
 }
 
-
 body::before {
   content: '';
   position: fixed; 
@@ -39,14 +38,14 @@ body::before {
 body::after {
   content: '';
   position: absolute; 
- bottom: 10px; 
+  bottom: 10px; 
   right: -150px;   
-  width: 560px;  
+  width: 560px;   
   height: 280px; 
   background-image: url('/static/img/omicronnome.png');
   background-size: contain;
   background-position: center;
-  background-repeat: no-repeat;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+  background-repeat: no-repeat;
   z-index: 2;
   opacity: 0.9;
   pointer-events: none;
@@ -62,6 +61,7 @@ body::after {
   z-index: 10;
   padding-bottom: 2rem; 
 }
+
 header {
   width: 100%;
   text-align: center;
@@ -182,6 +182,7 @@ header {
   font-weight: 700;
   margin-right: 0.5rem;
   width: 25px;
+  text-align: center;
 }
 
 .player_name {
@@ -209,12 +210,7 @@ header {
   color: #ffd500;
 }
 
-.no_records {
-  text-align: center;
-  font-size: 1.2rem;
-  padding: 2rem;
-}
-
+/* === Media Queries para Telas Menores === */
 @media (max-width: 768px) {
   .lboard_top3 {
     grid-template-columns: 1fr;
@@ -224,41 +220,138 @@ header {
     transform: none;
     order: -1;
   }
-
-  body::before {
-    border-width: 0 0 300px 300px;
-  }
-  
-  body::after {
-    bottom: 60px;
-    right: 40px;
-    width: 200px;
-    height: 100px;
-  }
 }
 
-@media (max-width: 480px) {
-  body::before {
-    border-width: 0 0 200px 200px;
-  }
-  
-  body::after {
-    bottom: 40px;
-    right: 30px;
-    width: 140px;
-    height: 70px;
-  }
-}
+/* === TELA GRANDE VERTICAL - FULL HD (1080x1920) === */
 
-@media (max-width: 320px) {
-  body::before {
-    border-width: 0 0 150px 150px;
+@media (orientation: portrait) and (min-width: 1080px) and (max-width: 2159px) {
+  body {
+    padding: 5rem 3rem 0;
   }
-  
+  body::before {
+    border-width: 0 0 650px 650px;
+  }
   body::after {
     bottom: 30px;
-    right: 25px;
-    width: 100px;
-    height: 50px;
+    right: -80px;
+    width: 700px;
+    height: 350px;
   }
+  .wrapper {
+    max-width: 980px;
+  }
+  header { margin-bottom: 3rem; }
+  .ranking_name {
+    font-size: 4rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+  }
+  .lboard_top3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+  .lboard_top3 .lboard_mem {
+    padding: 2.5rem 1.5rem;
+    border-radius: 20px;
+    border-width: 3px;
+    gap: 1rem;
+  }
+  .lboard_top3 .lboard_mem[data-rank="1"] {
+    transform: translateY(-30px);
+    border-width: 4px;
+  }
+  .lboard_top3 .lboard_mem[data-rank="3"] { order: 1; }
+  .lboard_top3 .avatar {
+    width: 130px;
+    height: 130px;
+    border-width: 4px;
+  }
+  .lboard_top3 .player_name { font-size: 1.8rem; font-weight: 700; }
+  .lboard_top3 .points { font-size: 2.5rem; font-weight: 900;}
+  .lboard_top3 .rank { font-size: 1.2rem; font-weight: 700; }
+  
+  .lboard_table_header {
+    padding: 0 2rem;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+  .lboard_wrap .lboard_mem {
+    padding: 1.5rem 2rem;
+    border-radius: 15px;
+    margin-bottom: 1rem;
+  }
+  .lboard_wrap .avatar { width: 70px; height: 70px; }
+  .player_info { gap: 1.5rem; }
+  .player_info span { font-size: 1.5rem; width: 40px; }
+  .player_info .player_name { font-size: 1.6rem; font-weight: 700;}
+  .lboard_wrap .points { font-size: 1.8rem; font-weight: 900; }
+}
+
+
+/* === TELA GRANDE VERTICAL - 4K (2160x3840) === */
+
+@media (orientation: portrait) and (min-width: 2160px) {
+  body {
+    padding: 10rem 6rem 0;
+  }
+  body::before {
+    border-width: 0 0 1300px 1300px;
+  }
+  body::after {
+    bottom: 60px;
+    right: -240px;
+    width: 1400px;
+    height: 700px;
+  }
+  .wrapper {
+    max-width: 1960px;
+  }
+  header { margin-bottom: 6rem; }
+  .ranking_name {
+    font-size: 8rem;
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-shadow: 0 6px 30px rgba(0,0,0,0.3);
+  }
+  .lboard_top3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4rem;
+    margin-bottom: 6rem;
+  }
+  .lboard_top3 .lboard_mem {
+    padding: 5rem 3rem;
+    border-radius: 40px;
+    border-width: 6px;
+    gap: 2rem;
+  }
+  .lboard_top3 .lboard_mem[data-rank="1"] {
+    transform: translateY(-60px);
+    border-width: 8px;
+  }
+  .lboard_top3 .lboard_mem[data-rank="3"] { order: 1; }
+  .lboard_top3 .avatar {
+    width: 260px;
+    height: 260px;
+    border-width: 8px;
+  }
+  .lboard_top3 .player_name { font-size: 3.6rem; font-weight: 700; }
+  .lboard_top3 .points { font-size: 5rem; font-weight: 700; }
+  .lboard_top3 .rank { font-size: 2.5rem; font-weight: 700; }
+
+  .lboard_table_header {
+    padding: 0 4rem;
+    margin-bottom: 2rem;
+    font-size: 2.4rem;
+  }
+  .lboard_wrap .lboard_mem {
+    padding: 3rem 4rem;
+    border-radius: 30px;
+    margin-bottom: 2rem;
+  }
+  .lboard_wrap .avatar { width: 140px; height: 140px; }
+  .player_info { font-size: 3.6rem; gap: 3rem; }
+  .player_info span { font-size: 3rem; width: 80px; }
+  .lboard_wrap .points { font-size: 3.6rem; font-weight: 700; }
 }

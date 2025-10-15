@@ -65,7 +65,7 @@ header.hud::before {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
+  width: 120%;
   height: 100%;
   background: linear-gradient(90deg, #ffd500 0%, #ffd500 38%, rgba(255, 213, 0, 0.5) 42%, transparent 48%);
   z-index: -1;
@@ -142,7 +142,6 @@ main {
   position: relative; 
 }
 
-
 main::before {
   content: '';
   position: absolute;
@@ -156,7 +155,6 @@ main::before {
   z-index: 2;
   pointer-events: none;
 }
-
 
 main::after {
   content: '';
@@ -173,8 +171,6 @@ main::after {
   opacity: 0.9;
   pointer-events: none;
 }
-
-
 
 .grid {
   display: grid;
@@ -374,26 +370,20 @@ main::after {
     opacity: 0;
   }
 }
-
-
 @media (max-width: 768px) {
   .grid {
     grid-template-columns: repeat(4, minmax(60px, 95px));
     gap: 0.8rem;
   }
-
   header.hud {
     padding: 1.2rem 1.5rem;
   }
-
   #overlay-text {
     padding: 2rem 1.5rem;
   }
-
   main::before {
     border-width: 0 0 300px 300px;
   }
-  
   main::after {
     bottom: 8px;
     right: -100px;
@@ -407,19 +397,15 @@ main::after {
     gap: 0.75rem;
     grid-template-columns: repeat(4, 1fr);
   }
-
   header.hud {
     padding: 1rem 1.5rem;
   }
-
   main {
     padding: 0.75rem;
   }
-
   main::before {
     border-width: 0 0 200px 200px;
   }
-  
   main::after {
     bottom: 5px;
     right: -80px;
@@ -428,15 +414,136 @@ main::after {
   }
 }
 
-@media (max-width: 320px) {
-  main::before {
-    border-width: 0 0 150px 150px;
+/* === TELA GRANDE VERTICAL - FULL HD (1080x1920) === */
+
+@media (orientation: portrait) and (min-width: 1080px) and (max-width: 2159px) {
+  header.hud {
+    padding: 3.5rem 4rem;
+  }
+  header.hud div:first-child .jogador {
+    font-size: 4.5rem;
+  }
+  header.hud div:nth-child(2)::before {
+    font-size: 1.2rem;
+  }
+  header.hud .timer {
+    font-size: 7rem;
   }
   
+  main {
+    padding: 2rem;
+  }
+  main::before {
+    border-width: 0 0 500px 500px;
+  }
   main::after {
-    bottom: 3px;
-    right: -60px;
-    width: 210px;
-    height: 105px;
+    bottom: 25px;
+    right: -250px;
+    width: 850px;
+    height: 325px;
+  }
+  
+  .grid {
+    gap: 2.5rem;
+    grid-template-columns: repeat(4, 150px);
+    padding-bottom: 50px;
+    max-width: 900px;
+  }
+  .card {
+    border-radius: 20px;
+  }
+  .face {
+    border-radius: 20px;
+  }
+
+  #overlay-text {
+    padding: 4rem 3rem;
+    border-radius: 40px;
+    border-width: 6px;
+  }
+  #overlay-text h2 {
+    font-size: 4rem;
+  }
+  #overlay-text p {
+    font-size: 1.8rem;
+  }
+  #overlay-text p strong {
+    font-size: 2.8rem;
+  }
+  #btn-ranking {
+    padding: 1.5rem 3rem;
+    font-size: 1.8rem;
+    border-radius: 80px;
+  }
+  
+  .countdown-number {
+    font-size: 30rem;
+  }
+}
+
+/* === TELA GRANDE VERTICAL - 4K (2160x3840) === */
+
+@media (orientation: portrait) and (min-width: 2160px) {
+  header.hud {
+    padding: 7rem 8rem;
+  }
+  header.hud div:first-child .jogador {
+    font-size: 9rem;
+  }
+  header.hud div:nth-child(2)::before {
+    font-size: 2.4rem;
+  }
+  header.hud .timer {
+    font-size: 14rem;
+  }
+  
+  main {
+    padding: 4rem;
+  }
+  main::before {
+    border-width: 0 0 1200px 1200px;
+  }
+  main::after {
+    bottom: -45px;
+    right: -430px;
+    width: 1700px;
+    height: 850px;
+  }
+  
+  .grid {
+    gap: 5rem;
+    grid-template-columns: repeat(4, 240px);
+    max-width: 1800px;
+    padding-bottom: 200px;
+  }
+  .card {
+    border-radius: 40px;
+  }
+  .face {
+    border-radius: 40px;
+  }
+
+  #overlay-text {
+    padding: 8rem 6rem;
+    border-radius: 80px;
+    border-width: 12px;
+  }
+  #overlay-text h2 {
+    font-size: 8rem;
+  }
+  #overlay-text p {
+    font-size: 3.6rem;
+  }
+  #overlay-text p strong {
+    font-size: 5.6rem;
+  }
+  #btn-ranking {
+    padding: 3rem 6rem;
+    font-size: 3.6rem;
+    border-radius: 160px;
+  }
+  
+  .countdown-number {
+    font-size: 60rem;
   }
 }

@@ -5,9 +5,10 @@ socketio = SocketIO(cors_allowed_origins="*")
 
 @socketio.on('connect', namespace='/game')
 def on_connect_game():
-    """
-    Este evento é disparado toda vez que um novo jogador
-    abre a página /game e se conecta ao WebSocket.
-    """
+   
+    from . import routes
+    
     print(f"Cliente conectado ao namespace /game: {request.sid}")
+    
+    emit('game_state', {'is_active': routes.is_game_active}, to=request.sid, namespace='/game')
 

@@ -7,8 +7,14 @@ from .socketio_instance import socketio
 
 routes = Blueprint('routes', __name__)
 
+
+is_game_active = False
+
+
 @routes.route('/', methods=['GET', 'POST'])
 def login():
+    global is_game_active
+
     if request.method == 'GET':
         return render_template('login.html')
 
@@ -25,25 +31,30 @@ def login():
         if not new_player_id:
             raise Exception("Falha ao criar/atualizar jogador")
 
-       
-        mode = current_app.config.get('GAME_MODE', 'evento') # Padrão é 'evento'
+        mode = current_app.config.get('GAME_MODE', 'evento')
 
         if mode == 'evento':
-            
+           
+            if is_game_active:
+                
+                return jsonify({'ok': False, 'error': 'Um jogo já está em andamento. Por favor, aguarde.'}), 409 # 409 Conflict
+   
+            is_game_active = True
+          
             socketio.emit('game_start', {
-                'id_jogador': new_player_id,
                 'jogador': nome,
+                'id_jogador': new_player_id,
                 'email': email,
                 'telefone': telefone,
                 'foto': foto
             }, namespace='/game')
-            current_app.logger.info(f"[LOGIN][EVENTO] Emitido game_start para {nome} (ID {new_player_id})")
+            current_app.logger.info(f"[LOGIN][evento] Jogo iniciado para {nome}. Bloqueando novos logins.")
             return jsonify(ok=True, mode='evento'), 200
 
-        else:  
-            redirect_url = url_for('routes.game') + f"?autostart=1&id_jogador={new_player_id}&nome={quote(nome)}"
-            current_app.logger.info(f"[LOGIN][TESTES] Cliente {nome} será redirecionado para {redirect_url}")
-            return jsonify(ok=True, mode='testes', redirect_url=redirect_url), 200
+        
+        redirect_url = url_for('routes.game') + f"?autostart=1&id_jogador={new_player_id}&nome={quote(nome)}"
+        current_app.logger.info(f"[LOGIN][testes] Redirecionar cliente para {redirect_url}")
+        return jsonify(ok=True, mode='testes', redirect_url=redirect_url), 200
 
     except Exception as e:
         current_app.logger.error(f"ERRO NA ROTA / (login): {e}")
@@ -58,6 +69,7 @@ def admin_login():
     
     user = request.form.get('username','')
     pwd  = request.form.get('password','')
+
     if user == os.getenv('ADMIN_USERNAME') and pwd == os.getenv('ADMIN_PASSWORD'):
         session['is_admin'] = True
         return redirect(url_for('routes.admin_panel'))
@@ -65,7 +77,8 @@ def admin_login():
     flash('Credenciais inválidas', 'danger')
     return redirect(url_for('routes.admin_login'))
 
-@routes.route('/admin/panel')
+
+@routes.route('/admin/painel')
 def admin_panel():
     if not session.get('is_admin'):
         return redirect(url_for('routes.admin_login'))
@@ -76,14 +89,13 @@ def admin_panel():
 def admin_set_mode():
     if not session.get('is_admin'):
         return redirect(url_for('routes.admin_login'))
-    
+
     mode = request.form.get('mode')
     if mode in ('evento','testes'):
         current_app.config['GAME_MODE'] = mode
-        flash(f'Modo alterado para: {mode.upper()}', 'success')
+        flash(f'Modo alterado para: {mode}', 'success')
     else:
         flash('Modo inválido', 'danger')
-    
     return redirect(url_for('routes.admin_panel'))
 
 @routes.route('/admin/logout')
@@ -98,6 +110,7 @@ def game():
 
 @routes.route('/submit_score', methods=['POST'])
 def submit_score():
+    global is_game_active
     data = request.get_json(silent=True) or request.form
     id_jogador = data.get('id_jogador')
     try:
@@ -113,6 +126,14 @@ def submit_score():
         return jsonify({'error': 'dados inválidos'}), 400
 
     if partida(id_jogador, tempo, score):
+       
+        mode = current_app.config.get('GAME_MODE', 'evento')
+        if mode == 'evento':
+            is_game_active = False
+            
+            socketio.emit('game_over', namespace='/game')
+            current_app.logger.info(f"[SCORE][evento] Jogo finalizado. Desbloqueando logins.")
+       
         return ('', 204)
     return jsonify({'error': 'Erro ao salvar'}), 500
 

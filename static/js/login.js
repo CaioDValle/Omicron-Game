@@ -30,7 +30,7 @@ function showToast(title, message, type = 'success') {
   }, 5000);
 }
 
-// --- Funções de Configuração da Página ---
+
 
 function setupSlideshow() {
   const slideshowPanel = document.querySelector('.slideshow-panel');
@@ -83,7 +83,7 @@ function setupCamera() {
         const file = event.target.files[0];
         if (!file) return;
 
-        if (file.size > 10 * 1024 * 1024) { // Limite de 10MB
+        if (file.size > 10 * 1024 * 1024) { 
             showToast('Ficheiro muito grande', 'A foto deve ter no máximo 10MB.', 'error');
             cameraInput.value = '';
             return;
@@ -131,14 +131,14 @@ function setupCamera() {
                 showToast('Erro ao processar foto', 'Tente novamente.', 'error');
                 cameraInput.value = '';
             } finally {
-                URL.revokeObjectURL(objectURL); // Liberta a memória
+                URL.revokeObjectURL(objectURL); 
             }
         };
 
         img.onerror = () => {
             showToast('Erro ao carregar foto', 'O formato de imagem pode ser inválido.', 'error');
             cameraInput.value = '';
-            URL.revokeObjectURL(objectURL); // Liberta a memória
+            URL.revokeObjectURL(objectURL); 
         };
         
         img.src = objectURL;
@@ -235,7 +235,7 @@ function setupForms() {
           return;
         }
 
-        showToast('Login realizado!', 'O jogo irá iniciar no ecrã principal.', 'success');
+        showToast('Login realizado!', 'O jogo irá iniciar na tela principal.', 'success');
 
         const photoPreview = document.getElementById('cam-photo-preview');
         form.reset();
@@ -243,21 +243,21 @@ function setupForms() {
           photoPreview.style.display = 'none';
           photoPreview.src = '';
         }
-        // O botão será reativado pelo evento do socket, não aqui.
+        
       })
       .catch(err => {
         console.error('Erro no submit:', err);
         showToast('Erro!', err.message || 'Ocorreu um erro. Tente novamente.', 'error');
-        submitBtn.disabled = false; // Reativa em caso de erro
+        submitBtn.disabled = false; 
         btnSpan.textContent = 'Jogar';
       });
   });
 }
 
-// --- Lógica do WebSocket ---
-let gameWasPreviouslyActive = false; // Guarda o estado anterior
 
-// NOVO: Função central para atualizar o botão de Jogar
+let gameWasPreviouslyActive = false; 
+
+
 function updateButtonState(isActive) {
   const submitBtn = document.getElementById('submit');
   const btnSpan = submitBtn?.querySelector('span');
@@ -267,15 +267,15 @@ function updateButtonState(isActive) {
     submitBtn.disabled = true;
     btnSpan.textContent = 'Jogo em Andamento';
     submitBtn.classList.add('locked');
-    gameWasPreviouslyActive = true; // Marca que o jogo esteve ativo
+    gameWasPreviouslyActive = true; 
   } else {
     submitBtn.disabled = false;
     btnSpan.textContent = 'Jogar';
     submitBtn.classList.remove('locked');
-    // Se o jogo estava ativo ANTES e AGORA não está, significa que acabou de terminar.
+    
     if (gameWasPreviouslyActive) {
       showToast('Pronto para jogar!', 'A partida anterior terminou. Pode iniciar um novo jogo.', 'success');
-      gameWasPreviouslyActive = false; // Reseta o estado
+      gameWasPreviouslyActive = false; 
     }
   }
 }
@@ -287,10 +287,10 @@ function setupSockets() {
 
     socket.on('connect', () => {
       console.log('[login.js] Socket conectado:', socket.id);
-      // O servidor enviará o estado atual do jogo automaticamente ao conectar
+      
     });
 
-    // ATUALIZADO: "Ouvinte" principal para o estado do jogo
+   
     socket.on('game_state', (data) => {
       console.log('Estado do jogo recebido:', data);
       if (typeof data.is_active !== 'undefined') {
@@ -303,11 +303,11 @@ function setupSockets() {
   }
 }
 
-// --- Inicialização ---
+
 document.addEventListener('DOMContentLoaded', () => {
   setupSlideshow();
   setupCamera();
   setupForms();
-  setupSockets(); // Conecta-se e obtém o estado inicial do jogo
+  setupSockets(); 
 });
 

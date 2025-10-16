@@ -13,7 +13,6 @@ game_timer = None
 last_player_data = None
 GAME_DURATION_SECONDS = 95
 
-
 app_instance = None
 
 def force_end_game():
@@ -23,7 +22,6 @@ def force_end_game():
         is_game_active = False
         game_timer = None
         last_player_data = None
-        
         if app_instance:
             with app_instance.app_context():
                 socketio.emit('game_state', {'is_active': False}, namespace='/game')
@@ -37,7 +35,9 @@ def login():
         nome = (request.form.get('jogador') or '').strip()
         email = (request.form.get('email') or '').strip()
         telefone = (request.form.get('telefone') or '').strip()
-        foto = request.form.get('foto') or None
+        
+        foto_data = request.form.get('foto')
+        foto = foto_data.decode('utf-8') if isinstance(foto_data, bytes) else foto_data
 
         if not nome or not email or not telefone:
             return jsonify({'ok': False, 'error': 'Nome, e-mail e telefone são obrigatórios'}), 400
@@ -69,6 +69,7 @@ def login():
         else:
             redirect_url = url_for('routes.game') + f"?autostart=1&id_jogador={new_player_id}&nome={quote(nome)}"
             return jsonify(ok=True, mode='testes', redirect_url=redirect_url), 200
+            
     except Exception as e:
         current_app.logger.error(f"ERRO NA ROTA / (login): {e}")
         traceback.print_exc()
@@ -97,8 +98,23 @@ def submit_score():
 
 @routes.route('/leaderboard')
 def leaderboard():
-    jogadores = obter_leaderboard(5)
-    return render_template('leaderboard.html', jogadores=jogadores)
+    try:
+        jogadores_raw = obter_leaderboard(5)
+        jogadores_processed = []
+        for r in jogadores_raw:
+            player_data = dict(r)
+            foto_bytes = player_data.get('foto')
+            
+            if isinstance(foto_bytes, bytes):
+                player_data['foto'] = foto_bytes.decode('utf-8')
+                
+            jogadores_processed.append(player_data)
+            
+        return render_template('leaderboard.html', jogadores=jogadores_processed)
+    except Exception as e:
+        current_app.logger.error(f"ERRO AO PROCESSAR LEADERBOARD: {e}")
+        return render_template('leaderboard.html', jogadores=[])
+
 
 @routes.route('/admin', methods=['GET', 'POST'])
 def admin_login():

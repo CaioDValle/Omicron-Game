@@ -273,7 +273,7 @@ function setupForms() {
           return;
         }
 
-        showToast('Login realizado!', 'O jogo irá iniciar na tela principal', 'success');
+        showToast('Login realizado!', 'O jogo irá iniciar no ecrã principal', 'success');
 
         const photoPreview = document.getElementById('cam-photo-preview');
         form.reset();
@@ -303,7 +303,9 @@ function setupSockets() {
       if (data.is_active) {
         lockSubmitButton();
       } else {
-        unlockSubmitButton(true);
+        const submitBtn = document.getElementById('submit');
+        const wasLocked = submitBtn ? submitBtn.classList.contains('locked') : false;
+        unlockSubmitButton(wasLocked);
       }
     });
 

@@ -134,7 +134,7 @@ function unlockSubmitButton(showNotification = false) {
   submitBtn.classList.remove('locked');
   if (btnSpan) btnSpan.textContent = 'Jogar';
   if (showNotification) {
-    showToast('Pronto para Jogar!', 'O ecrã de jogo está livre para a próxima partida.', 'success');
+    showToast('Pronto para Jogar!', 'A Tela de jogo está livre para a próxima partida.', 'success');
   }
 }
 
@@ -267,7 +267,7 @@ function setupForms() {
           setTimeout(() => window.location.href = data.redirect_url, 1500);
           return;
         }
-        showToast('Login realizado!', 'O jogo irá iniciar no ecrã principal', 'success');
+        showToast('Login realizado!', 'O jogo irá iniciar na tela principal', 'success');
       })
       .catch(err => {
         showToast('Erro!', err.message || 'Ocorreu um erro. Tente novamente.', 'error');

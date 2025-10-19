@@ -139,14 +139,18 @@ def admin_reset_leaderboard():
         return redirect(url_for('routes.admin_login'))
     try:
         jogadores_raw = obter_leaderboard(limit=None)
-        jogadores_processed = []
-        for r in jogadores_raw:
-            player_data = dict(r)
-            foto_bytes = player_data.get('foto')
-            if isinstance(foto_bytes, bytes):
-                player_data['foto'] = foto_bytes.decode('utf-8')
-            jogadores_processed.append(player_data)
         
+        
+        backup_data = []
+        for r in jogadores_raw:
+            player_backup = {
+                'nome': r.get('nome'),
+                'email': r.get('email'),
+                'telefone': r.get('telefone'),
+                'score': int(r.get('score', 0))
+            }
+            backup_data.append(player_backup)
+
         backup_dir = os.path.join(current_app.instance_path, 'backups')
         os.makedirs(backup_dir, exist_ok=True)
         
@@ -154,8 +158,9 @@ def admin_reset_leaderboard():
         filename = f"leaderboard_{timestamp}.json"
         filepath = os.path.join(backup_dir, filename)
         
+        
         with open(filepath, 'w', encoding='utf-8') as f:
-            json.dump(jogadores_processed, f, ensure_ascii=False, indent=4)
+            json.dump(backup_data, f, ensure_ascii=False, indent=4)
             
         resetar_leaderboard()
         flash(f"Leaderboard resetado com sucesso! Backup '{filename}' foi criado.", "success")

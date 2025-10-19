@@ -23,12 +23,12 @@
 
       <div class="backup-list">
         {% if files %}
-          <p class="section-title">Ficheiros disponíveis para descarregar:</p>
+          <p class="section-title">Ficheiros disponíveis para baixar:</p>
           <ul>
             {% for file in files %}
               <li>
                 <span>{{ file }}</span>
-                <a href="{{ url_for('routes.download_backup', filename=file) }}" class="btn-download">Descarregar</a>
+                <a href="{{ url_for('routes.download_backup', filename=file) }}" class="btn-download">Baixar</a>
               </li>
             {% endfor %}
           </ul>

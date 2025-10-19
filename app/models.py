@@ -57,10 +57,10 @@ def obter_leaderboard(limit=5):
         with conn.cursor() as cur:
             
             query = """
-                SELECT j.nome, j.foto, MAX(p.score) AS score
+                SELECT j.nome, j.email, j.telefone, j.foto, MAX(p.score) AS score
                 FROM partidas p
                 JOIN jogadores j ON j.id_jogador = p.id_jogador
-                GROUP BY j.id_jogador, j.nome, j.foto
+                GROUP BY j.id_jogador, j.nome, j.email, j.telefone, j.foto
                 ORDER BY score DESC
             """
             params = ()

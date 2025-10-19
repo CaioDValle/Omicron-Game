@@ -89,63 +89,28 @@
 <script src="https://cdn.socket.io/4.7.4/socket.io.min.js" crossorigin="anonymous"></script>
 <script>
     (function () {
-      const REDIRECT_DELAY_MS = 10000;
-      const MESSAGE_DELAY_MS = REDIRECT_DELAY_MS - 3000;
-
-      let fallbackTimer = null;
-      let messageTimer = null;
-
-      const startTimers = () => {
-        if (fallbackTimer) clearTimeout(fallbackTimer);
-        if (messageTimer) clearTimeout(messageTimer);
-        
-        messageTimer = setTimeout(() => {
-          createRedirectMessage();
-        }, MESSAGE_DELAY_MS);
-
-        fallbackTimer = setTimeout(() => {
-          window.location.href = "{{ url_for('routes.game') }}";
-        }, REDIRECT_DELAY_MS);
-      };
-
       try {
-        if (!window.io) {
-          startTimers();
-          return;
-        }
+        if (!window.io) return;
         
         const socket = io('/game');
 
-        socket.on('connect', () => {
-          startTimers();
-        });
-
-        socket.on('connect_error', () => {
-            startTimers();
-        });
-
         socket.on('game_start', (data) => {
-          if (fallbackTimer) clearTimeout(fallbackTimer);
-          if (messageTimer) clearTimeout(messageTimer);
-          
-          if (data) {
-            try {
-              if (data.id_jogador) localStorage.setItem('id_jogador', data.id_jogador);
-              const nome = (data.jogador || data.player || '').toString().trim();
-              if (nome) localStorage.setItem('jogador', nome);
-            } catch (_) {}
-          }
+          if (!data) return;
+
+          try {
+            if (data.id_jogador) localStorage.setItem('id_jogador', data.id_jogador);
+            const nome = (data.jogador || data.player || '').toString().trim();
+            if (nome) localStorage.setItem('jogador', nome);
+          } catch (_) {}
 
           createRedirectMessage();
 
           setTimeout(() => {
             window.location.href = "{{ url_for('routes.game') }}?autostart=1";
-          }, 1000);
+          }, 1000); 
         });
 
-      } catch(e) {
-        startTimers();
-      }
+      } catch(e) {}
 
       const createRedirectMessage = () => {
         const overlay = document.createElement('div');
@@ -172,10 +137,10 @@
             <path d="m9 12 2 2 4-4"/>
           </svg>
           <h2 style="color:white;font-size:${titleSize};margin:0 0 clamp(0.5rem, 1vh, 1.5rem);font-weight:700;font-family:'Montserrat',sans-serif;">
-            Retornando....
+            Iniciando Jogo...
           </h2>
           <p style="color:rgba(255,255,255,0.9);font-size:${textSize};margin:0;font-family:'Montserrat',sans-serif;">
-            Voltando para tela de jogo...
+            Prepare-se para jogar!
           </p>
           <style>@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }</style>
         `;

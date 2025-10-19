@@ -27,72 +27,83 @@
       </div>
 
       <p class="section-title">Selecione o modo de operação</p>
-
       <div class="buttons-grid">
         <form method="post" action="{{ url_for('routes.admin_set_mode') }}">
           <input type="hidden" name="mode" value="evento">
-          <button class="b-evento" type="submit">
-            <span>Modo Evento</span>
-          </button>
+          <button class="b-evento" type="submit"><span>Modo Evento</span></button>
         </form>
-
         <form method="post" action="{{ url_for('routes.admin_set_mode') }}">
           <input type="hidden" name="mode" value="testes">
-          <button class="b-testes" type="submit">
-            <span>Modo Testes</span>
-          </button>
+          <button class="b-testes" type="submit"><span>Modo Testes</span></button>
         </form>
       </div>
 
-      <div class="info-box">
-        <strong>💡 Funcionamento:</strong> O modo <strong>Evento</strong> é usado para o jogo iniciar sem redirecionar o login. O modo <strong>Testes</strong> redireciona o login para o jogo para facilitar o desenvolvimento.
-      </div>
-      
-      <div id="game-active-warning-container" class="game-active-warning" {% if not is_game_active %}hidden{% endif %}>
-        <div class="warning-header">
-          <span class="warning-icon">⚠️</span>
-          <strong>Atenção: Jogo em Andamento</strong>
-        </div>
-        <p>Se o jogo travou, use os botões abaixo para gerir a partida atual.</p>
-        
-        <div class="action-buttons">
-          <form method="post" action="{{ url_for('routes.admin_reset_game_state') }}">
-            <button type="submit" class="btn-reset">Forçar Fim do Jogo</button>
-          </form>
-          <form method="post" action="{{ url_for('routes.admin_reload_game') }}">
-            <button type="submit" class="btn-reload">Recarregar Mesmo Jogo</button>
-          </form>
-        </div>
-      </div>
+      <div id="game-state-section"></div>
 
+      <div class="leaderboard-management">
+          <p class="section-title">Gestão do Leaderboard</p>
+          <div class="info-box warning">
+              <strong>Atenção:</strong> A ação de resetar irá apagar permanentemente todas as pontuações atuais. Um backup será criado.
+          </div>
+          <form method="post" action="{{ url_for('routes.admin_reset_leaderboard') }}" onsubmit="return confirm('Tem a certeza de que deseja resetar o leaderboard? Esta ação não pode ser desfeita.');">
+              <button class="btn-reset-leaderboard" type="submit">
+                  <span>Resetar e Salvar Leaderboard</span>
+              </button>
+          </form>
+          <a href="{{ url_for('routes.admin_backups') }}" class="btn-manage-backups">
+              <span>Gerir Backups</span>
+          </a>
+      </div>
     </div>
   </div>
 
-  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const warningContainer = document.getElementById('game-active-warning-container');
-      
-      if (window.io) {
-        const socket = io('/game');
+<script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+<script>
+    (function() {
+        const gameStateSection = document.getElementById('game-state-section');
+        if (!gameStateSection) return;
 
-        socket.on('connect', () => {
-          console.log('Painel de Admin conectado ao WebSocket.');
-        });
+        const renderGameState = (isActive) => {
+            if (isActive) {
+                gameStateSection.innerHTML = `
+                    <div class="game-active-warning">
+                        <div class="warning-header">
+                            <span class="warning-icon">⚠️</span>
+                            <strong>Atenção: Jogo em Andamento</strong>
+                        </div>
+                        <p>Se o jogo travou, use os botões abaixo para gerir a partida atual.</p>
+                        <div class="action-buttons">
+                            <form method="post" action="{{ url_for('routes.admin_reload_game') }}">
+                                <button type="submit" class="btn-reload">Recarregar Mesmo Jogo</button>
+                            </form>
+                            <form method="post" action="{{ url_for('routes.admin_reset_game_state') }}">
+                                <button type="submit" class="btn-reset">Forçar Fim do Jogo</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            } else {
+                gameStateSection.innerHTML = '';
+            }
+        };
 
-        socket.on('game_state', (data) => {
-          console.log('Estado do jogo recebido no admin:', data);
-          if (data.is_active) {
-            warningContainer.removeAttribute('hidden');
-          } else {
-            warningContainer.setAttribute('hidden', '');
-          }
-        });
-      } else {
-        console.error('Cliente Socket.IO não carregado.');
-      }
-    });
-  </script>
+        try {
+            if (!window.io) {
+                renderGameState({{ is_game_active | tojson }});
+                return;
+            }
+            const socket = io('/game');
+            socket.on('connect', () => {
+                socket.emit('request_game_state');
+            });
+            socket.on('game_state', (data) => {
+                renderGameState(data.is_active);
+            });
+        } catch (e) {
+            renderGameState({{ is_game_active | tojson }});
+        }
+    })();
+</script>
 </body>
 </html>
 
